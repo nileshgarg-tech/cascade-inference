@@ -95,3 +95,14 @@ hard. Use these denominators and compute any profile-specific weighted rate from
 level rates. Retain the 20-per-cell requirement for the synthetic holdout. Re-export to a
 fresh ignored directory and compare the original tuning export. No new runner calls, model,
 scorer, holdout rule or candidate changes. Same analysis job, pins and limits.
+
+### Post-confirmation reporting
+
+The sole completed [cohort](20261217T160235Z-59c8a82f753549e2aca840c7480cc6f3.md) at
+`5c2cd1cced3e16f2385714a33890a387f4a08189` is spent. No new experiments.
+Job `2f84a0cffd374488b84cbdd4619a6a86` covers deterministic presentation exports and
+verification only. Same pinned environment and limits. Use the commit adding figures.py,
+run `.venv/bin/python -m notes.phase2.figures scratch/phase2/plates` against reviewed
+aggregate tables. Confirm arithmetic from the strata, review the plates, repeat to a
+separate ignored directory for digest comparison, then promote only reviewed small
+figures and aggregate tables. Retain any failed render or revision in the ledger.
