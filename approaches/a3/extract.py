@@ -116,28 +116,34 @@ def _frac(mask):
     return float(np.mean(mask)) if len(mask) else 0.0
 
 
+def _is_reset(t, e, i, j, cfg):
+    """Upward jump from a deep negative branch at column i to near E_F at column j, confirmed on both sides."""
+    if t[i] < cfg["tmin"] or e[i] > -cfg["e_deep"]:
+        return False
+    if e[j] - e[i] < cfg["j_min"] or abs(e[j]) > cfg["e_land"]:
+        return False
+    after = (t > t[j]) & (t <= t[j] + cfg["confirm"])
+    before = (t < t[i]) & (t >= t[i] - cfg["confirm"])
+    if not after.any() or not before.any():
+        return False
+    return (_frac(np.abs(e[after]) <= cfg["e_land"]) >= 0.5
+            and _frac(e[before] <= -0.5 * cfg["e_deep"]) >= 0.5)
+
+
 def find_resets(t, e, cfg=CFG):
-    """Outward reset list [(R, i_pre, j_post)] for one side with outward coordinate t and flipped energies e."""
+    """Outward reset list [(R, i_pre, j_post)] for one side with outward coordinate t and flipped energies e.
+
+    A one-column bracket (i, i+1) is preferred; a two-column bracket (i, i+2) is accepted only when neither
+    (i, i+1) nor (i+1, i+2) is a reset (transition column resolved on neither branch)."""
     out = []
     i, n = 0, len(t)
     while i < n - 1:
-        found = None
-        if t[i] >= cfg["tmin"] and e[i] <= -cfg["e_deep"]:
-            for k in (1, 2):
-                j = i + k
-                if j >= n or e[j] - e[i] < cfg["j_min"] or abs(e[j]) > cfg["e_land"]:
-                    continue
-                after = (t > t[j]) & (t <= t[j] + cfg["confirm"])
-                before = (t < t[i]) & (t >= t[i] - cfg["confirm"])
-                if not after.any() or not before.any():
-                    continue
-                if (_frac(np.abs(e[after]) <= cfg["e_land"]) >= 0.5
-                        and _frac(e[before] <= -0.5 * cfg["e_deep"]) >= 0.5):
-                    found = (0.5 * (t[i] + t[j]), i, j)
-                    break
-        if found:
-            out.append(found)
-            i = found[2]
+        if _is_reset(t, e, i, i + 1, cfg):
+            out.append((0.5 * (t[i] + t[i + 1]), i, i + 1))
+            i += 1
+        elif i + 2 < n and not _is_reset(t, e, i + 1, i + 2, cfg) and _is_reset(t, e, i, i + 2, cfg):
+            out.append((0.5 * (t[i] + t[i + 2]), i, i + 2))
+            i += 2
         else:
             i += 1
     return out

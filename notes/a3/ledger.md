@@ -73,3 +73,21 @@ Wall time and peak RSS come from `/usr/bin/time` in the ignored wrapper `scratch
   variants and the official baseline on the same draws. Scores in (c) are in-sample for the scales and are
   development evidence only. Seeds: none (deterministic). Hypothesis: features are available on most draws and
   scales are of the order of the template spread; no performance hypothesis is assumed.
+- T1 (extractor v2) status complete. (a) 51.4 s wall incl. baseline on the same draws, 237 MiB; generation
+  34.3 s, extraction 3.5 ms/draw. (b) 0.5 s. Availability on [0, 1032): R1 1.000, cycle-1 features 0.986,
+  plateau-0 0.984-0.997, S1 0.576, S2 0.786. Fit JSON sha256 `88100a66...b783` (scratch). (c) 1.0 s. In-sample
+  weighted near-hit S on the fitting partition: baseline 0.846, core 0.863, absolute 0.799, energy 0.867,
+  geometry 0.396, no_pin 0.808, asym 0.847, alternative 0.883 (n=1032, 344 per level). Interpretation:
+  development evidence only (scales fitted on these draws). No design change was made from these numbers.
+- Superseded (2026-12-17T08:53:42Z): the A3 unit test `test_finite_resolution` failed (toy R1 error 0.83 V at 1 V sampling).
+  Cause: `find_resets` accepted a two-column bracket (i, i+2) before testing the tighter (i+1, i+2) pair, biasing
+  resets inward by half a column on both templates and draws. Fix = extractor v3 (prefer one-column brackets;
+  two-column only when neither inner pair is a reset). The fix was motivated by the test, not by outcomes; T1 v2
+  numbers above were seen before the fix and are disclosed. Configs written from fit v2 were never committed
+  and are regenerated from v3.
+
+## T1v3 · 13c2059413544ea99d9b21e965967c2a · references, fitting features and fit with extractor v3
+
+- Plan (written 2026-12-17T08:53:42Z, before computing): identical commands to T1 with extractor v3, outputs
+  `scratch/a3/refs_v3.npz`, `scratch/a3/fit_feats_v3.npz`, `scratch/a3/fit_v3.json`, `scratch/a3/fit_eval_v3.json`;
+  then regenerate configs/a3/*.json and re-run the A3 tests. Same partition [0, 1032), no seeds.
