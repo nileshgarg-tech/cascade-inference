@@ -1,12 +1,13 @@
 """Render the three aggregate figures from the reviewed JSON exports alone."""
 import argparse
 import json
+from io import StringIO
+import os
 from pathlib import Path
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import os
 import numpy as np
 
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 11, "svg.fonttype": "none",
@@ -30,11 +31,20 @@ def page(title, subtitle, category, h=7.5):
     return fig
 
 
+def vector(fig, path):
+    # Keep Matplotlib path line breaks, remove trailing blanks for Git.
+    buffer = StringIO()
+    fig.savefig(buffer, format="svg", metadata={"Date": None})
+    with path.open("x") as f:
+        for line in buffer.getvalue().splitlines():
+            f.write(line.rstrip() + "\n")
+
+
 def finish(fig, folder, stem, note, run, preview):
     fig.text(.05, .071, note, fontsize=10, color=INK)
     fig.text(.05, .029, "Cascade Hunters   /   Mirrored IPT   /   " + run,
              fontsize=8.5, color="#516675")
-    fig.savefig(folder / (stem + ".svg"), metadata={"Date": None})
+    vector(fig, folder / (stem + ".svg"))
     if preview:
         fig.savefig(folder / (stem + ".png"), dpi=115)
     plt.close(fig)
@@ -76,7 +86,7 @@ def tuning(data, dest, preview):
     for line, k in enumerate(range(0, len(ids), 3)):
         fig.text(.05, .093 - .025*line, "   /   ".join(ids[k:k+3]), fontsize=8,
                  color="#52697a", family="monospace")
-    fig.savefig(dest / "tuning.svg", metadata={"Date": None})
+    vector(fig, dest / "tuning.svg")
     if preview:
         fig.savefig(dest / "tuning.png", dpi=115)
     plt.close(fig)
@@ -182,6 +192,11 @@ def main():
     if not args.destination or args.destination.resolve() != args.destination.absolute():
         parser.error("Provide a regular destination directory")
     args.destination.mkdir(exist_ok=True, parents=True)
+    for stem in ("tuning", "injections", "competition"):
+        for ext in ("svg", "png"):
+            path = args.destination / f"{stem}.{ext}"
+            if path.exists() or path.is_symlink():
+                parser.error("Use a fresh output folder")
     for stem, draw in (("tuning", tuning), ("controls", injections), ("controls", competition)):
         data = json.loads((args.source / f"{stem}.json").read_text())
         data["run"] = json.loads((args.source / "sources.json").read_text())[stem]["run"]
