@@ -63,3 +63,12 @@ source review was fixed and checked before any research operation.
   4a is AB according to its panel metadata. Retain its frozen results as
   an out-of-domain extension, without claiming AA comparability. No new
   estimates after disclosure.
+
+## QMC input investigation
+
+The three comparison fixtures passed. The first theory-only job
+`p4-ea6ee21e905b477ba629e77e4ade6133` at `1ae0a2b` failed in 0.44 s,
+104,284 KiB maximum process RSS. Group 1 had a repeated axis. No
+comparison was computed. Check coordinate multiplicity, repeat agreement
+and rectangularity of all five sources in a separate logged job before
+deciding whether a representation is defensible.
