@@ -26,3 +26,40 @@ source review was fixed and checked before any research operation.
   scenarios in [the numerical lock](methods.md). No pre-fit visual
   inspection of maps. Theory text headers indicated occupation or signed
   filling in the first column, depending on group. No result selection.
+
+## Controls, prediction and disclosure order
+
+- Numerical addendum and configuration committed at `450721a`. Initial
+  unittest discovery with `-s approaches/phase4 -t .` failed at import
+  because this is a namespace directory. Calling both test modules by name
+  passed 10/10 fixtures (0.068 s). No fit on a failing test invocation.
+- `p4-23d53b7fedc94be4a876a0d281eb2139`, 21:56:12,
+  `9ccfd6df7908509db2897e857a85b47f9a4f13c6`,
+  `timeout 600 .venv/bin/python -m approaches.phase4.run controls`,
+  complete, 36.16 s, 172,192 KiB max process RSS. 60 training controls
+  [48000, 48060), all included. P exact 20/20, 18/20, 12/20 by level.
+  Median ρ 0.938. Quantiles describe the simulator, with no decision
+  threshold, empirical experimental coverage or changes to the lock.
+- `p4-98cf34eb6c1e46b2b32a9e15c4438be8`, 21:56:56, same revision,
+  `timeout 1200 .venv/bin/python -m approaches.phase4.run fit --prepared p4-8c4ba4ebf73849f3877fd5d44b0ee025`,
+  complete in 81.79 s, 204,936 KiB max process RSS. All four anonymous
+  profiles including alternatives, three A1 and A3, two A4 with two scale
+  stress cases each. No extrapolation for unavailable comparators. No
+  failed, repeated or partial prediction jobs. Empirical controls and
+  primary job used random order and no random prediction choices.
+- At 21:58:23 or earlier ran
+  `.venv/bin/python -m approaches.phase4.seal p4-98cf34eb6c1e46b2b32a9e15c4438be8`.
+  [Freeze](freeze.json) committed as `d69907e675889bb73c5af3acfb0dd845ab304bc8`
+  at 21:58:36. Verified at 21:58:42. First unfiltered panel documentation
+  and metadata review at 21:58:48. The prompt disclosed the intended
+  Wong–Oh pairing, and nominal simulator settings and recognizable physical
+  ranges were known. The randomized key stayed out of human review. No
+  measured angle or answer was seen before the freeze. The original
+  simulator used Wong instrument priors. The pipeline has no claim to
+  being independent of instrument design, or to adversarial isolation.
+- Documentation conflict found after sealing. Oh Methods, sample preparation,
+  links Oh B to Wong A, but supplied Oh Fig. 1c,d are Oh A. Compare them
+  as different devices. Wong low and high provide the repeat. Choi Fig.
+  4a is AB according to its panel metadata. Retain its frozen results as
+  an out-of-domain extension, without claiming AA comparability. No new
+  estimates after disclosure.
