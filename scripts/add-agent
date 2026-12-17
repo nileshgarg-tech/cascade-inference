@@ -15,8 +15,8 @@ if [[ ! -e "$shared/theory" ]]; then
   # Do not change modes on the original, or expose the rest of the snapshot.
   tmp=$(mktemp -d "$shared/build.XXXXXXXX")
   cp -R "$CASCADE_HUNTERS_DATA/theory" "$tmp/theory"
-  chmod -R a-w "$tmp/theory"
   mv -T "$tmp/theory" "$shared/theory"
+  chmod -R a-w "$shared/theory"
   rmdir "$tmp"
 fi
 git worktree add -b "agent/$1" "$dest" "$2"
