@@ -88,4 +88,4 @@
 
 | # | Run / Job ID | Type | Spec / Scope | Commit SHA | Status | Key Metric (`S`) | Wall Time (s) | Notes |
 | --- | --- | --- | --- | --- | --- | ---: | ---: | --- |
-| *(populated as jobs execute)* | | | | | | | | |
+| P1 | `3555e04955fc4b5e829cc1453d65b225` | Off-runner pilot | `pilot_24` (`[0,24)` -> `[12000,12060)`) | `6985be98` | `complete` | `0.3583` (chk60) | `4.16` | Replay OK; `39.9 ms/parent`; `370.6 MiB` RSS; proj 240-map pred `0.222 s` |
