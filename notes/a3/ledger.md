@@ -48,3 +48,13 @@ Wall time and peak RSS come from `/usr/bin/time` in the ignored wrapper `scratch
   timing. Measures generation and extraction time per draw and baseline build/prediction cost to decide prefixes.
   Command `.venv/bin/python approaches/a3/featurize.py train 0 24 scratch/a3/t0.npz --baseline`. Outcome metrics
   are not reviewed in this job (timing only).
+- E3 v1 status complete, 17.8 s wall (refs 13.5 s), 237 MiB. Result: R2 and all cycle-1 features missing for
+  2/86 templates (th1.00 and th1.02, r=0.9, eps=4: R2 at 27.5-28.5 V, confirmation window outside 28 V);
+  same-column gaps S1/S2 resolved for only 52/86 and 68/86 templates; W0 81/86 (plateau-0 start at the 2 V search
+  bound). A debug pass (E3b, 3.7 s, same ID) printed ridge trajectories of the failing templates.
+- Deviation (2026-12-17T08:48:10Z, before any training outcome review): extractor v2. (i) Clean references use an extended
+  landmark support |g| <= 34 V (REF_CFG; nu <= 3.58, inside every theory range, no clipped endpoint) while
+  fallback summaries stay on |g| <= 28 V; queries keep |g| <= 28 V and a query R2 beyond 28 V is censored.
+  (ii) Add the adjacent-column reset jump J_k (always defined with a reset) as the primary energy-gap observable;
+  S_k kept as a diagnostic, per the goal's "prefer a simpler observable" clause. (iii) Plateau-0 search from
+  0.5 V; plateau-0 and e_ref1 no longer require R2. (iv) R2 - R1 <= 15 V guard. Re-run E3 as v2 below.

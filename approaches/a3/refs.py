@@ -3,13 +3,14 @@
 Every cascade is rendered without distortions (nuisance_off, noise off) on the nominal Wong-low bias grid and a
 nominal 1 V gate grid (V_cnp = 0, 9.5 V per filling), i.e. the same sampling density as a measurement. The gate grid
 is rendered at four fixed sub-column phases (0, 0.25, 0.5, 0.75 V) and features are averaged over phases, so the
-reference is the expected feature under random column alignment. The identical extract() is applied.
+reference is the expected feature under random column alignment. The identical extract() is applied with REF_CFG
+(landmark support |g| <= 34 V, nu <= 3.58, inside every cascade's theory range; summaries still on |g| <= 28 V).
 """
 import numpy as np
 import cascade_hunters as ch
 from cascade_hunters.forward import Grid, make_pseudo, nuisance_off
 
-from extract import ALL_FEATURES, extract
+from extract import ALL_FEATURES, REF_CFG, extract
 
 PHASES = (0.0, 0.25, 0.5, 0.75)
 MIN_PHASES = 3
@@ -22,7 +23,7 @@ def grid_points():
 
 def render(name, phase):
     bias = Grid.like("wong2020-low").bias
-    gate = np.arange(-30.0, 30.0001, 1.0) + phase
+    gate = np.arange(-36.0, 36.0001, 1.0) + phase
     pe = make_pseudo(ch.load_theory(name), nuisance_off(), Grid(bias, gate), max_nu_gap=0.151, noise=False)
     return pe["bias"], pe["gate"], pe["didv"]
 
@@ -33,7 +34,7 @@ def reference_table(phases=PHASES, features=ALL_FEATURES):
     per = np.full((len(rows), len(phases), len(features)), np.nan)
     for i, r in enumerate(rows):
         for k, ph in enumerate(phases):
-            f = extract(*render(r["name"], ph))
+            f = extract(*render(r["name"], ph), cfg=REF_CFG)
             per[i, k] = [f[name] for name in features]
     ok = np.isfinite(per)
     n_ok = ok.sum(axis=1)

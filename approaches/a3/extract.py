@@ -15,13 +15,19 @@ Pipeline (all thresholds fixed in CFG, chosen on theory and the training fitting
    least 10 meV across one or two column gaps, confirmed by a majority of near-E_F columns in the next 2 V and a
    majority of negative-branch columns (<= -4 meV) in the previous 2 V. t < 6 V is excluded (the symmetric peak
    pair at nu = 0 flips the argmax without a cascade reset). R1 is the first reset with t in [9, 17.5) V and R2
-   the first later reset with t in [17.5, 28] V and R2 - R1 >= 6 V. Missing resets are reported as missing, never
-   imputed, and cycles are never joined across a missed event.
+   the first later reset with t in [17.5, gmax] V and 6 V <= R2 - R1 <= 15 V. Missing resets are reported as
+   missing, never imputed, and cycles are never joined across a missed event.
 6. Plateaus: local Fermi reference e_ref1 = median E* within 2 V after R1. Plateau 1 is the run starting at the
    first post-R1 column with |E* - e_ref1| <= 4 meV; its end Q1 is the midpoint to the first column outside.
-   Plateau 0 is the last run (span >= 1 V) with the same rule in 2 V <= t < R1; its ends A0, Q0 are midpoints.
-7. Same-column gap S_k: in the last column before reset k, the highest secondary local maximum with flipped energy
-   in [-5, 15] meV and height >= 10 % of the column maximum, minus the dominant (deep) branch energy.
+   Plateau 0 is the last run (span >= 1 V) with the same rule in 0.5 V <= t < R1; its ends A0, Q0 are midpoints.
+7. Reset jump J_k = E*(first post-reset column) - E*(last pre-reset column) (adjacent columns: the bias offset
+   cancels exactly and tip gating to gamma * 0.1 filling). Same-column gap S_k (diagnostic): in the last column
+   before reset k, the highest secondary local maximum with flipped energy in [-5, 15] meV and height >= 10 % of
+   the column maximum, minus the dominant (deep) branch energy.
+
+Clean references use REF_CFG: the same rules on an extended |g| <= 34 V landmark support, because a template has no
+clipped endpoint there and its R2 can sit at 27.5-28.5 V. Whole-support fallback summaries always use |g| <= 28 V.
+A query R2 beyond 28 V is unavailable for that query (censored), never imputed.
 
 Per-side features are averaged over the sides where available (templates are mirror symmetric by construction).
 Every returned value is a finite float or NaN (unavailable). Nothing here depends on array length, endpoints,
@@ -32,7 +38,8 @@ from scipy.ndimage import gaussian_filter1d
 
 CFG = dict(
     emax=60.0,            # meV, bias support
-    gmax=28.0,            # V, gate support
+    gmax=28.0,            # V, gate support for landmark detection (queries)
+    gsum=28.0,            # V, gate support for whole-support fallback summaries (queries and references)
     smooth=1.5,           # meV, Gaussian sigma along bias
     tmin=6.0,             # V, no reset search closer to the gate origin
     e_deep=8.0,           # meV, old branch must be at or below -e_deep
@@ -42,9 +49,10 @@ CFG = dict(
     r1_win=(9.0, 17.5),   # V, outward window for R1 (nominal nu 0.95-1.84)
     r2_win=(17.5, 28.0),  # V, outward window for R2 (nominal nu 1.84-2.95)
     min_d=6.0,            # V, minimum R2 - R1
+    max_d=15.0,           # V, maximum R2 - R1 (guards against a missed R2 followed by R3)
     ref_span=2.0,         # V, local Fermi reference window after R1
     pin_tol=4.0,          # meV, pinned if |E* - e_ref1| <= pin_tol
-    plateau0_from=2.0,    # V, plateau-0 search starts here
+    plateau0_from=0.5,    # V, plateau-0 search starts here
     plateau0_min=1.0,     # V, minimum plateau-0 span (first to last pinned column)
     x_samples=(0.55, 0.70, 0.85),  # fractions of cycle 1 for branch energies
     l_in=5.0,             # meV, central window for weight fraction L
@@ -55,10 +63,11 @@ CFG = dict(
 )
 
 SIDE_FEATURES = ("R1", "R2", "D1", "W1", "B0", "W0", "P1", "b0", "w0", "rr", "epin", "e55", "e70", "e85",
-                 "de55", "de70", "de85", "dep1", "dep2", "S1", "S2", "La", "Lb", "Aa", "Ab")
+                 "de55", "de70", "de85", "dep1", "dep2", "J1", "J2", "S1", "S2", "La", "Lb", "Aa", "Ab")
 FALLBACK_FEATURES = ("pinfrac", "medabsE", "Lall", "Aall")
 ALL_FEATURES = SIDE_FEATURES + FALLBACK_FEATURES
 NAN = float("nan")
+REF_CFG = dict(CFG, gmax=34.0, r2_win=(17.5, 34.0))
 
 
 def prepare(bias, gate, didv, cfg=CFG):
@@ -173,32 +182,40 @@ def side_features(E, G, M, estar, sign, cfg=CFG):
     r2 = None
     if r1 is not None:
         r2 = next((r for r in resets if r[0] > r1[0] and cfg["r2_win"][0] <= r[0] <= cfg["r2_win"][1]
-                   and r[0] - r1[0] >= cfg["min_d"]), None)
+                   and cfg["min_d"] <= r[0] - r1[0] <= cfg["max_d"]), None)
         # Never join cycles across a missed event: any reset between R1 and R2 invalidates R2.
         if r2 is not None and any(r1[0] < r[0] < r2[0] for r in resets):
             r2 = None
-    if r1 is not None:
-        f["R1"] = r1[0]
-        f["dep1"] = float(e[r1[1]])
-        up = _secondary(E, M[:, idx[r1[1]]], sign, cfg)
-        f["S1"] = up - float(e[r1[1]]) if np.isfinite(up) else NAN
-    if r2 is not None:
-        f["R2"] = r2[0]
-        f["dep2"] = float(e[r2[1]])
-        up = _secondary(E, M[:, idx[r2[1]]], sign, cfg)
-        f["S2"] = up - float(e[r2[1]]) if np.isfinite(up) else NAN
-    if r1 is None or r2 is None:
+    for r, key in ((r1, "1"), (r2, "2")):
+        if r is not None:
+            f["R" + key] = r[0]
+            f["dep" + key] = float(e[r[1]])
+            f["J" + key] = float(e[r[2]] - e[r[1]])
+            up = _secondary(E, M[:, idx[r[1]]], sign, cfg)
+            f["S" + key] = up - float(e[r[1]]) if np.isfinite(up) else NAN
+    if r1 is None:
         return f, resets
-    R1, R2 = r1[0], r2[0]
+    R1 = r1[0]
+    nxt = [r[0] for r in resets if r[0] > R1]
+    stop = min(nxt) if nxt else np.inf
+    post = (t > R1) & (t <= R1 + cfg["ref_span"]) & (t < stop)
+    if not post.any():
+        return f, resets
+    eref = float(np.median(e[post]))
+    f["epin"] = eref
+    _plateau0(f, t, e, r1, eref, cfg)
+    if r2 is None:
+        return f, resets
+    R2 = r2[0]
     D1 = R2 - R1
     f["D1"], f["rr"] = D1, R1 / R2
+    for absolute, rel in (("B0", "b0"), ("W0", "w0")):
+        if np.isfinite(f[absolute]):
+            f[rel] = f[absolute] / D1
     cyc = np.arange(r1[2], r2[1] + 1)          # columns strictly inside (R1, R2)
     if cyc.size < 3:
         return f, resets
     tc, ec = t[cyc], e[cyc]
-    near = tc <= R1 + cfg["ref_span"]
-    eref = float(np.median(ec[near])) if near.any() else float(ec[0])
-    f["epin"] = eref
     pinned = np.abs(ec - eref) <= cfg["pin_tol"]
     if not pinned[0]:
         f["W1"] = 0.0
@@ -222,27 +239,34 @@ def side_features(E, G, M, estar, sign, cfg=CFG):
         if half.any():
             f[lk] = float(np.mean(L[half]))
             f[ak] = float(np.nanmean(A[half])) if np.isfinite(A[half]).any() else NAN
-    # Plateau 0 before R1 (same local reference).
+    if np.isfinite(f["W1"]):
+        f["P1"] = f["W1"] / D1
+    return f, resets
+
+
+def _plateau0(f, t, e, r1, eref, cfg):
+    """Plateau 0 before R1 with the local reference: sets B0 = R1 - Q0 and W0 = Q0 - A0 (V) when resolved."""
     pre = (t >= cfg["plateau0_from"]) & (np.arange(t.size) <= r1[1])
     pidx = np.where(pre)[0]
-    if pidx.size >= 2:
-        mask = np.abs(e[pidx] - eref) <= cfg["pin_tol"]
-        runs = [(a, b) for a, b in _runs(mask) if t[pidx[b]] - t[pidx[a]] >= cfg["plateau0_min"]]
-        if runs:
-            a, b = runs[-1]
-            ia, ib = pidx[a], pidx[b]
-            if ib < r1[1]:
-                f["B0"] = R1 - 0.5 * (t[ib] + t[ib + 1])
-                if ia > 0 and pre[ia - 1]:
-                    f["W0"] = 0.5 * (t[ib] + t[ib + 1]) - 0.5 * (t[ia - 1] + t[ia])
-    for absolute, rel in (("W1", "P1"), ("B0", "b0"), ("W0", "w0")):
-        if np.isfinite(f[absolute]):
-            f[rel] = f[absolute] / D1
-    return f, resets
+    if pidx.size < 2:
+        return
+    mask = np.abs(e[pidx] - eref) <= cfg["pin_tol"]
+    runs = [(a, b) for a, b in _runs(mask) if t[pidx[b]] - t[pidx[a]] >= cfg["plateau0_min"]]
+    if not runs:
+        return
+    a, b = runs[-1]
+    ia, ib = pidx[a], pidx[b]
+    if ib < r1[1]:
+        q0 = 0.5 * (t[ib] + t[ib + 1])
+        f["B0"] = r1[0] - q0
+        if ia > 0 and pre[ia - 1]:
+            f["W0"] = q0 - 0.5 * (t[ia - 1] + t[ia])
 
 
 def fallback_features(E, G, M, estar, cfg=CFG):
     """Frozen whole-support summaries defined for every map and template."""
+    keep = np.abs(G) <= cfg["gsum"]
+    G, M, estar = G[keep], M[:, keep], estar[keep]
     if G.size == 0:
         return dict.fromkeys(FALLBACK_FEATURES, NAN)
     tot = M.sum(axis=0)
