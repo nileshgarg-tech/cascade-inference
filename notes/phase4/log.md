@@ -84,3 +84,57 @@ with no averaging or preference. They are one reference group. Group 5
 actually extends slightly past zero, so restrict to nonpositive native
 fillings. The other three sources are rectangular with unique pairs.
 The locked comparison metrics and all experimental outputs stay fixed.
+
+## Disclosure and theory outcomes
+
+- `p4-f6253f37d01547f38d830b20f5facdd4` at 22:00:25,
+  `64cd9e80be8b66737b542f61d3947ff8c15b8de0`,
+  `.venv/bin/python -m approaches.phase4.reveal`, complete
+  in 0.40 s, 101,288 KiB max process RSS. Four joins, three pair
+  comparisons. All primary angle differences are negative. On the actual
+  repeat the maxima differ, but three triples are competitive on both.
+  See the final report for the source conflict and limitations.
+- First QMC job at 22:01 UTC, command
+  `.venv/bin/python -m approaches.phase4.qmc` with an outer timeout,
+  failed as recorded above. Input audit command
+  `.venv/bin/python -m approaches.phase4.audit_qmc` at 22:02:26,
+  `b1f28b3d063ea61cad43f6e36bb4cfa5e2c49dae`, complete, 2.79 s,
+  128,864 KiB max process RSS. Both original attempts are retained.
+- Four comparison fixtures passed after the input amendment. Run
+  `p4-84fd593872af4e43ad743f6548699e5b` at 22:03:17,
+  `11497f74d30a794d37e00a51804948628fa33753`, same QMC command,
+  complete in 10.50 s, 150,852 KiB max process RSS. Both projections
+  and three energy settings covered all five groups plus the alternative
+  for group 1. No QMC training or solver calls. The symmetric 11.6 K
+  reference pins longer and returns sooner than the nearest IPT spectrum.
+  First departures coincide. The preferred screening for total intensity
+  changes between energy windows. Other reference groups disagree in sign.
+  Material matching and solver-only attribution remain unresolved.
+
+## Exploratory theory follow-up and descriptive outputs
+
+Registered **after** the first QMC results and disclosure, before further
+computations. No new experimental variants, measurements or model choices.
+
+- The profile over ε is unbalanced. On group 2 only, compare ε = 6 and 10
+  (the two observed total-intensity optima) in each common (θ, w₀/w₁)
+  stratum. Use the identical three settings, both projections, fixed
+  physical filling and metrics. Count directions and summarize paired
+  differences as high minus low for ρ, pin fraction, first exit, R1,
+  R1 + W1 (local plateau end), W1, J1 and branch depth at 70% of the
+  cycle. IPT has mirrored sides, so take only the positive side for its
+  metrics, both for full image ρ. Use available pairs and report their n.
+  Separately require both templates to be sampled within 0.025 of *every*
+  0.1 node between 0.7 and 2.1, guarding the first return against missing
+  solver points. Compare with unfiltered pairs. No p-values, selection
+  or extrapolation. Single deterministic job, 120 s cap. These checks test
+  whether the rise in the best ε generalizes at fixed geometry and whether
+  the apparent energy dependence relies on missing points.
+- Present the locked results from verified files. Show nominal and profiled
+  readouts, calibrated gate locations of already frozen jumps, and their
+  equivalent filling using published tick labels as a post-disclosure
+  comparison only. Use all signs and retain censored events. Show the
+  all-grid envelope of central weight and pin fraction from the precomputed
+  QMC comparison, with the same support and projection as each diagnostic.
+  Summarize alternative fits privately. Only qualitative conclusions,
+  scientific summaries, provenance and derived figures go into Git.
