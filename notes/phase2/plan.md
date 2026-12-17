@@ -61,3 +61,26 @@ tests, approaches/a1/tests, approaches/a2, approaches/a3 and approaches/a4, usin
 respective unchanged test fixtures. Expect no inference or evaluator changes. No model fits
 outside unit fixtures. Then replay exactly the ordered roster by canonical CLI. Keep the
 full runner records and per-launch time logs. No dev launch until every replay matches.
+
+### Decision and analysis lock before dev
+
+The [decision draft](decision.json) specifies the analysis before the first new development diagnostic.
+Only the subsequent formal freeze enables confirmation. The 2 point indifference band matches
+the smaller original practical threshold. It prevents one or two hard cases from automatically
+outweighing exact recovery and is a decision convention. It cannot establish statistical equivalence.
+Compare scores by integer ticks. No development measurement will change the decision procedure.
+Use both verified historical development baseline runs for scoring checks, the first lexically
+for descriptive timing and identical predictions for pairings.
+
+Analysis job `b7f75577810f48a3a7a7fd9f476d341f` covers arithmetic tests
+(`-m unittest notes.phase2.test_stats -v`) and the pre-confirmation aggregates
+(`-m notes.phase2.analyze dev results/curated/phase2`) at this commit. Check every scored
+metric against the runner, both baseline records, input and output hashes. No dev confidence
+claims. Report all strata and errors. Process only completed predictions.
+
+Confirmation analysis job `fd1462d09f4c435a9dc7d87c5a195ad6` is conditional on the one
+successful canonical holdout at the formal freeze SHA. Run
+`-m notes.phase2.analyze RUN_ID results/curated/phase2` at that same revision.
+Reconstitute exactly those inputs and answers privately by protocol, verify digest and
+reconcile all metrics without further predictions. Use the identical predeclared contrasts,
+thresholds, uncertainty and tie rules in the formal freeze. No unpaired significance tests.
