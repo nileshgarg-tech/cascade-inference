@@ -18,6 +18,10 @@ import subprocess
 import sys
 import time
 
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
 import cascade_hunters as ch
 from cascade_hunters.baseline import Baseline
 from cascade_hunters.score import score as official_score
