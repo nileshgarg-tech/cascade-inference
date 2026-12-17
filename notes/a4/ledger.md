@@ -98,6 +98,7 @@
 | L5 | `20261217T091255Z-5a564e1b64e04ee19b0c0b9cf60c3efb` | Tune Look 5/7 | `a4/regression` (eligible, seed 31) | `6a99c728` | `complete` | `1.0000` (tune) | `5.29` | `inputs_sha256=569d37a6...`; continuous `\|dtheta\|`=0.001–0.002, `\|deps\|`=0.04–0.06 |
 | L6 | `20261217T091307Z-0a7e87526bff437fa3ca10ab17ee0715` | Tune Look 6/7 | `a4/representation` (diag, seed 31) | `6a99c728` | `complete` | `1.0000` (tune) | `5.18` | `inputs_sha256=569d37a6...`; no PCA, H exact=0.85, near=1.00 |
 | L7 | `20261217T091521Z-c5f406ccecd84ed29d31280419617bc6` | Tune Look 7/7 | `a4/repeat` (diag, seed 73) | `6a99c728` | `complete` | `1.0000` (tune) | `5.38` | `inputs_sha256=569d37a6...`; identical CSV to L2 (`direct`), zero seed drift |
+| DG | `0c198ef45b3d4da89c88a8a222848000` | Off-runner diag | Post-selection diagnostics `[36000,36240)` | `744d669` | `complete` | `1.0000` vs `0.8833` | `70.12` | Perm control OK (`0.040/0.058`); H4 `theta=1.06` near=`1.000` (`|dth|=0.0058`); `671.7 MiB` RSS |
 
 ## 6. Locked Selection Decision (Pre-Diagnostics)
 
