@@ -168,8 +168,8 @@ def axis(fig, x, width, low, high, ticks):
 
 
 def recovery(h):
-    fig = frame(h, 1, "A1 and A4 tie on weighted hits. A4 recovers 14 more triples.",
-                "The official score weights levels 1, 2 and 3. Pooled recovery counts each map once.",
+    fig = frame(h, 1, "A1 and A4 tie on score. A4 has 14 more exact hits.",
+                "Easy, medium and hard hits earn 1, 2 and 3 points respectively. Pooled recovery counts each map once.",
                 "Left whiskers show pointwise 95% intervals from 20,000 paired, difficulty-stratified resamples with seed 3102.")
     row_labels(fig)
     label(fig, .198, .71, "Weighted near hits (%)", 12, NAVY, True)
@@ -196,7 +196,7 @@ def recovery(h):
 
 
 def contrasts(h):
-    fig = frame(h, 2, "Only A1 and A4 clear both baseline evidence checks",
+    fig = frame(h, 2, "A1 and A4 each beat the baseline by 12.5 points",
                 "Weighted near-hit differences in percentage points. Thick lines show 95% intervals and thin caps show 99% intervals.",
                 "20,000 paired draws within difficulty, seed 3102. Bonferroni 99% intervals and Holm adjustment cover all five contrasts.")
     checks = h["analysis"]["contrasts"]
@@ -221,14 +221,14 @@ def contrasts(h):
 
 def strata(h, hard=False):
     if hard:
-        fig = frame(h, 4, "On hard maps, calibration still separates the leaders",
+        fig = frame(h, 4, "Hard maps reveal different errors for A1 and A4",
                     "Hard cases only. Each column contains 20 maps. The top number is the near-hit count and the lower one is exact.",
                     "Darker shading indicates more near hits. One case moves a cell by 5 percentage points. All comparisons are descriptive.")
         cells = ["hard/" + f for f in FAMILIES]
         titles = ["Miscalibrated", "Mixed", "Noisy tip", "Warm broadening"]
     else:
-        fig = frame(h, 3, "Errors concentrate in miscalibrated and mixed maps",
-                    "The larger number is the near-hit rate. The smaller number is exact recovery. Both rates count each map once.",
+        fig = frame(h, 3, "A1 and A4 miss only miscalibrated and mixed maps",
+                    "Each cell shows the near-hit rate above the exact recovery rate. Both count each map once.",
                     "Darker shading indicates higher near-hit rates. Difficulty and family columns summarize the same cohort. Descriptive only.")
         cells = [l + "/all" for l in LEVELS] + ["all/" + f for f in FAMILIES]
         titles = ["Easy", "Medium", "Hard", "Miscalibrated", "Mixed", "Noisy tip", "Warm broad"]
@@ -247,7 +247,7 @@ def strata(h, hard=False):
             r = h["groups"][cell][spec]
             intensity = (r["near"] - (.50 if hard else .75)) / (.50 if hard else .25)
             bg = MATRIX(max(0., min(1., intensity)))
-            color = "white" if intensity >= .81 else NAVY
+            color = "white" if intensity >= .81 else "#071725"
             fig.add_artist(Rectangle((x-step/2+.0014, y-height/2+.0025), step-.0028,
                                      height-.005, color=bg, lw=0))
             near = str(r["near_n"]) if hard else percent(r["near_n"], r["n"])
