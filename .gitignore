@@ -72,6 +72,7 @@ credentials*
 
 # Local experiment products. Review only small, curated exports.
 /GOAL.md
+private.json
 runs/
 artifacts/
 scratch/

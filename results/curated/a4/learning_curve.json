@@ -7,7 +7,7 @@
     12000,
     12240
   ],
-  "command": "/home/nilesh-garg/workspace/research/cascade-agents/a4/approaches/a4/train.py learning-curve --run-id f40c23326af94f82ab01ba8a5a7c3a95",
+  "command": ".venv/bin/python -m approaches.a4.train learning-curve --run-id f40c23326af94f82ab01ba8a5a7c3a95",
   "curve": [
     {
       "class_coverage": {

@@ -2,7 +2,7 @@
 
 ## 1. Governance, Provenance, and Preflight
 
-- **Owner:** A2 researcher (`agent/a2`), worktree `/home/nilesh-garg/workspace/research/cascade-agents/a2`
+- **Owner:** A2 researcher (`agent/a2`), worktree `../cascade-agents/a2`
 - **Lead / Reviewer:** Nilesh Garg
 - **Authorization:** Explicitly authorized on 2026-12-17 via session launch prompt ("I approve the research assignment in the root-level GOAL.md.").
 - **Goal snapshot:** Exact byte-for-byte archive committed at `notes/a2/GOAL.md`

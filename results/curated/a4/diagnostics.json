@@ -3012,7 +3012,7 @@
       "std_boot": 0.010703341694886698
     }
   },
-  "command": "/home/nilesh-garg/workspace/research/cascade-agents/a4/approaches/a4/diagnostics.py --run-id 0c198ef45b3d4da89c88a8a222848000",
+  "command": ".venv/bin/python -m approaches.a4.diagnostics --run-id 0c198ef45b3d4da89c88a8a222848000",
   "dataset": "1f0c22f34ede1c57dea3ca6ab28fa1e456cfeefc",
   "diag_gen_seconds": 12.653918535997946,
   "diag_range": [

@@ -5,7 +5,7 @@
 | Field | Value |
 | --- | --- |
 | Owner | Independent A4 researcher (`slug = a4`, branch `agent/a4`) |
-| Worktree root | `/home/nilesh-garg/workspace/research/cascade-agents/a4` |
+| Worktree root | `../cascade-agents/a4` |
 | Approver | User / Lead (explicit session authorization on 2026-12-17) |
 | Approval UTC date | `2026-12-17T08:58:28Z` |
 | Reviewed base (per `GOAL.md`) | `01f29085bd6303f2576d3a0df5baf0d7483baf83` |
