@@ -45,13 +45,15 @@ Weighted near-hit rate **0.833333**. Repeats on the same observations check repr
 
 The primary tree stays on main. The lead can add another slot from a verified commit with `scripts/add-agent a5 "$(git rev-parse HEAD)"` from the primary root. Run provisioning serially. It creates a new agent/a5 branch and sibling ../cascade-agents/a5, copies the pinned environment from the offline uv cache and links only the shared read-only theory mirror. Use a fresh slug each time. Reassign resources before exceeding four active slots. Worktrees share Git internals. Review any requested permission for a local commit and limit it to the assigned branch and paths.
 
-After Phase 0 the lead supplies an approved [goal](GOAL_TEMPLATE.md) in each session or in its notes directory. Start one command per terminal from the main repository root. The initial prompt waits for the assignment if absent.
+For every current or future `agent/<slug>`, save one completed [assignment](GOAL_TEMPLATE.md) at `../cascade-agents/<slug>/GOAL.md` relative to the primary checkout. This is the agent worktree's root. Git ignores only the root handoff so it stays local and keeps the evaluator's clean-checkout check intact. The agent commits the approved text under `notes/<slug>/GOAL.md` for reproducibility. Keep it suitable for version control. New clones need a fresh handoff.
+
+Start one command per terminal from the main repository root. These prompts authorize autonomous work on the current goal. For an existing session, send the corresponding prompt directly. If the goal is missing or inconsistent, the agent stops. Each revision requires fresh authorization.
 
 ```bash
-(cd ../cascade-agents/a1 && taskset -c 0,12 codex -s workspace-write -a on-request 'Read AGENTS.md. Work only on a1. Wait for an approved goal before research.')
-(cd ../cascade-agents/a2 && taskset -c 2,13 codex -s workspace-write -a on-request 'Read AGENTS.md. Work only on a2. Wait for an approved goal before research.')
-(cd ../cascade-agents/a3 && taskset -c 4,14 codex -s workspace-write -a on-request 'Read AGENTS.md. Work only on a3. Wait for an approved goal before research.')
-(cd ../cascade-agents/a4 && taskset -c 6,15 codex -s workspace-write -a on-request 'Read AGENTS.md. Work only on a4. Wait for an approved goal before research.')
+(cd ../cascade-agents/a1 && taskset -c 0,12 codex -s workspace-write -a on-request 'Read AGENTS.md and ./GOAL.md. I authorize autonomous research on this goal in agent/a1 within the agreed limits.')
+(cd ../cascade-agents/a2 && taskset -c 2,13 codex -s workspace-write -a on-request 'Read AGENTS.md and ./GOAL.md. I authorize autonomous research on this goal in agent/a2 within the agreed limits.')
+(cd ../cascade-agents/a3 && taskset -c 4,14 codex -s workspace-write -a on-request 'Read AGENTS.md and ./GOAL.md. I authorize autonomous research on this goal in agent/a3 within the agreed limits.')
+(cd ../cascade-agents/a4 && taskset -c 6,15 codex -s workspace-write -a on-request 'Read AGENTS.md and ./GOAL.md. I authorize autonomous research on this goal in agent/a4 within the agreed limits.')
 ```
 
 These CPU masks suit this 16-logical-CPU, 46 GiB host. No working GPU was detected. Per agent allow one job, two logical CPUs, 6 GiB RAM, 8 GiB new files and 45 compute minutes. Run `source env.sh` in each shell. It limits numerical library threads to one. Use `.venv/bin/python -m evaluation.check theory` in agent trees. The full snapshot and smoke checks are lead-only.

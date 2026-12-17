@@ -71,6 +71,7 @@ credentials*
 .DS_Store
 
 # Local experiment products. Review only small, curated exports.
+/GOAL.md
 runs/
 artifacts/
 scratch/
