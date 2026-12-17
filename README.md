@@ -2,7 +2,9 @@
 
 Machine Learning for Microscopy Hackathon 3 · December 15–17, 2026 · Challenge 2.3, [Cascade Hunters](https://omniscale-ai.github.io/cascade-hunters/)
 
-Our objective is to infer twist angle θ, dielectric screening ε and tunnelling ratio w₀/w₁ from spectroscopy maps while accounting for uncertainty in the bias and gate-to-filling calibrations. Phase 0 provides the experiment harness and governance. No candidate methods or individual goals have been assigned here.
+Our objective is to infer twist angle θ, dielectric screening ε and tunnelling ratio w₀/w₁ from spectroscopy maps while accounting for uncertainty in the bias and gate-to-filling calibrations.
+
+**Phase 2 is complete.** The [scientific audit and confirmation report](notes/phase2/report.md) recommends the frozen `a4/direct` pipeline after a tie with `a1/extension` on weighted near hits. See the [aggregate tables](results/curated/phase2/README.md), [comparative figures](figures/curated/phase2/README.md) and [formal freeze](evaluation/freezes/phase2.json). The single confirmation cohort is spent. Blind inference and submission remain pending separate authorization.
 
 Read [AGENTS.md](AGENTS.md) and the [evaluation and freeze protocol](docs/protocol.md) first. Prepared agent worktrees skip dataset setup and use only their local Python and shared read-only theory.
 
