@@ -138,3 +138,13 @@ computations. No new experimental variants, measurements or model choices.
   QMC comparison, with the same support and projection as each diagnostic.
   Summarize alternative fits privately. Only qualitative conclusions,
   scientific summaries, provenance and derived figures go into Git.
+
+The paired job `p4-b58105c70f2b413db7648c1ed4e4a0c9` (22:09:56 at
+`c5f32bb`) failed its extra equality check, 2.42 s, 142,496 KiB. The
+loader mirrors the available nominal nodes. Nearest filling around a
+missing node can select different absolute fillings on opposite sides,
+so the readouts need not be identical. No paired conclusion from this
+attempt. Before retrying, check mirror symmetry **at equal sampled
+coordinates**, count discordant node choices and side differences by
+feature. Keep the registered positive-side pairing, the original nearest
+rule, the full-image score replication check and all prior results.

@@ -19,6 +19,15 @@ def sampled(nu):
     return bool(np.max(abs(nu[nearest(nu, MESH)] - MESH)) <= TOLERANCE)
 
 
+def mirror_check(nu, y):
+    """Separate symmetry of the solver from different neighbor choices at a missing node."""
+    picks = nu[nearest(nu, NU)]
+    same = abs(picks[31:] + picks[29::-1]) < 1.e-9
+    if not np.allclose(y[31:][same], y[29::-1, ::-1][same], rtol=1.e-7, atol=1.e-8):
+        raise ValueError("Inconsistent IPT spectra at mirrored nodes")
+    return int(sum(~same))
+
+
 def paired(rows):
     """Pair within each geometry. Never substitute a different angle or tunneling ratio."""
     groups = defaultdict(dict)
@@ -52,17 +61,17 @@ def compare(previous):
         results[name] = {}
         for projection, cases in tables.items():
             rows = []
+            offsets, differences = [], defaultdict(int)
             for point, table in zip(points, cases, strict=True):
                 if point[1] not in EPS:
                     continue
                 y, readout = reference(energy, NU, table)
                 features = readout["electrons"]
-                if features != readout["holes"]:
-                    # Symmetry up to floating-point noise, including missing values.
-                    for key, v in features.items():
-                        other = readout["holes"][key]
-                        if v != other and (v is None or other is None or abs(v - other) > 1.e-8):
-                            raise ValueError("Unexpected IPT asymmetry")
+                offsets.append(mirror_check(table[0], y))
+                for key, v in features.items():
+                    other = readout["holes"][key]
+                    if v != other and (v is None or other is None or abs(v - other) > 1.e-8):
+                        differences[key] += 1
                 r, width = features["R1"], features["W1"]
                 end = r + width if r is not None and width is not None else None
                 rows.append((point, dict(**features, rho=correlation(obs, y),
@@ -72,6 +81,10 @@ def compare(previous):
                 if abs(best - previous[name][projection]["eps_profile"][str(eps)]) > 1.e-12:
                     raise ValueError("Did not reproduce QMC profile")
             results[name][projection] = paired(rows)
+            results[name][projection]["mirror"] = dict(
+                templates=len(rows), unpaired_nodes=sum(offsets),
+                templates_with_unpaired_nodes=sum(x > 0 for x in offsets),
+                side_difference_counts=dict(differences))
     return results
 
 

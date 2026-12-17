@@ -29,3 +29,15 @@ class PairedTests(unittest.TestCase):
         nu = np.arange(31) / 10
         self.assertTrue(sampled(nu[nu != .6]))
         self.assertFalse(sampled(nu[nu != 1.5]))
+
+    def test_mirror_alignment(self):
+        from .paired import mirror_check
+        from .observables import NU, nearest
+        data = np.ones((len(NU), 3))
+        self.assertEqual(mirror_check(NU, data), 0)
+        data[1, 0] = 7
+        with self.assertRaises(ValueError):
+            mirror_check(NU, data)
+        sparse = NU[abs(NU) != .5]
+        y = np.repeat(sparse[nearest(sparse, NU), None] ** 2, 3, axis=1)
+        self.assertEqual(mirror_check(sparse, y), 1)
