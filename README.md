@@ -2,9 +2,61 @@
 
 Machine Learning for Microscopy Hackathon 3 · December 15–17, 2026 · Challenge 2.3, [Cascade Hunters](https://omniscale-ai.github.io/cascade-hunters/)
 
-Our objective is to infer twist angle θ, dielectric screening ε and tunnelling ratio w₀/w₁ from spectroscopy maps while accounting for uncertainty in the bias and gate-to-filling calibrations. This repository currently contains only the research environment and data checks.
+Our objective is to infer twist angle θ, dielectric screening ε and tunnelling ratio w₀/w₁ from spectroscopy maps while accounting for uncertainty in the bias and gate-to-filling calibrations. Phase 0 provides the experiment harness and governance. No candidate methods or individual goals have been assigned here.
 
-## Setup
+Read [AGENTS.md](AGENTS.md) and the [evaluation and freeze protocol](docs/protocol.md) first. Prepared agent worktrees skip dataset setup and use only their local Python and shared read-only theory.
+
+## Reproduce Phase 0 in the lead checkout
+
+Use a clean main checkout on Linux x86-64 with Landlock ABI ≥ 4. From the provisioned project root run the following offline.
+
+```bash
+source env.sh
+uv lock --offline --check
+uv sync --offline --locked --check
+uv pip check --offline
+.venv/bin/python -m evaluation.check .
+.venv/bin/python tests/smoke.py
+.venv/bin/python -m unittest discover -s tests -v
+.venv/bin/python -m evaluation.run dev baseline/official
+```
+
+Use the printed run directory in `.venv/bin/python -m cascade_hunters.score runs/<id>/baseline.official.csv`. The two [reviewed repeats](results/curated/baseline/) match the pinned example byte for byte. Each of the 60 predictions came from the starter's Baseline class.
+
+| Dev level | Exact | Near |
+| --- | ---: | ---: |
+| Easy | 18/20 | 19/20 |
+| Medium | 11/20 | 15/20 |
+| Hard | 14/20 | 17/20 |
+
+Weighted near-hit rate **0.833333**. Repeats on the same observations check reproducibility only.
+
+## Repository map
+
+| Path | Purpose |
+| --- | --- |
+| src/, evaluation/, scripts/, tests/ | Shared simulator utilities, official scoring harness, provisioning and checks |
+| approaches/, configs/, notes/ | One namespace per assignment for code, variant JSON and lab records |
+| runs/, scratch/, artifacts/ | Local immutable run evidence, temporary work and hash-pinned training products |
+| results/curated/, figures/curated/ | Reviewed aggregate records and figures |
+| docs/, notebooks/, submission/ | Protocol, shared notebooks and lead-only local final packaging |
+
+## Parallel sessions
+
+The primary tree stays on main. The lead can add another slot from a verified commit with `scripts/add-agent a5 "$(git rev-parse HEAD)"` from the primary root. Run provisioning serially. It creates a new agent/a5 branch and sibling ../cascade-agents/a5, copies the pinned environment from the offline uv cache and links only the shared read-only theory mirror. Use a fresh slug each time. Reassign resources before exceeding four active slots. Worktrees share Git internals. Review any requested permission for a local commit and limit it to the assigned branch and paths.
+
+After Phase 0 the lead supplies an approved [goal](GOAL_TEMPLATE.md) in each session or in its notes directory. Start one command per terminal from the main repository root. The initial prompt waits for the assignment if absent.
+
+```bash
+(cd ../cascade-agents/a1 && taskset -c 0,12 codex -s workspace-write -a on-request 'Read AGENTS.md. Work only on a1. Wait for an approved goal before research.')
+(cd ../cascade-agents/a2 && taskset -c 2,13 codex -s workspace-write -a on-request 'Read AGENTS.md. Work only on a2. Wait for an approved goal before research.')
+(cd ../cascade-agents/a3 && taskset -c 4,14 codex -s workspace-write -a on-request 'Read AGENTS.md. Work only on a3. Wait for an approved goal before research.')
+(cd ../cascade-agents/a4 && taskset -c 6,15 codex -s workspace-write -a on-request 'Read AGENTS.md. Work only on a4. Wait for an approved goal before research.')
+```
+
+These CPU masks suit this 16-logical-CPU, 46 GiB host. No working GPU was detected. Per agent allow one job, two logical CPUs, 6 GiB RAM, 8 GiB new files and 45 compute minutes. Run `source env.sh` in each shell. It limits numerical library threads to one. Use `.venv/bin/python -m evaluation.check theory` in agent trees. The full snapshot and smoke checks are lead-only.
+
+## Initial lead setup on a new machine
 
 Run from the repository root in Bash with Git and uv installed. The lockfile pins the [official starter with Jupyter](https://github.com/omniscale-ai/cascade-hunters/tree/8939a6f1ddae4e637b2b1c8d1a9452294f72674d). The [December 15 dataset](https://huggingface.co/datasets/omniscale-ai/cascade-hunters/tree/1f0c22f34ede1c57dea3ca6ab28fa1e456cfeefc) occupies about 299 MB under `data/`.
 
