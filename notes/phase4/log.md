@@ -148,3 +148,19 @@ attempt. Before retrying, check mirror symmetry **at equal sampled
 coordinates**, count discordant node choices and side differences by
 feature. Keep the registered positive-side pairing, the original nearest
 rule, the full-image score replication check and all prior results.
+
+Seventeen tests passed including the new sparse-grid symmetry check.
+Run `p4-c1d897badd284028a2d9fd4bfca15930` (22:10:43 at `c5fe0ed`)
+completed in 6.43 s, 142,544 KiB. Both paired attempts used
+`timeout 120 .venv/bin/python -m approaches.phase4.paired p4-84fd593872af4e43ad743f6548699e5b`.
+Two of 34 spectra each had one unmatched node. The aligned spectra
+passed. In the standard total comparison, asymmetry, integrated central
+weight, pin percentages and median absolute energy were affected in
+these two. First-jump sizes fell across all 17 fixed geometries,
+including all 14 well-sampled pairs. Full results in the supplement.
+
+The next job verifies the seal, predecessor records and pairings, then
+typesets summaries and draws three figures from the frozen results.
+Deterministic, no training or fitting. A 120 s cap applies per render.
+The local human-readable table of every parameter alternative is private.
+The Git exports are specified in `configs/phase4/review.json`.
