@@ -164,3 +164,19 @@ typesets summaries and draws three figures from the frozen results.
 Deterministic, no training or fitting. A 120 s cap applies per render.
 The local human-readable table of every parameter alternative is private.
 The Git exports are specified in `configs/phase4/review.json`.
+
+## Pause requested on 2026-12-17
+
+All 21 Phase 4 tests passed. First review run
+`p4-bbf9bf9e3ab443c7a350cff62776b6d8` at 22:16:51 on
+`4842f9b55dce225dc1a56c09d64b32376b3fe711` completed in 2.45 s,
+189,732 KiB max process RSS. Command
+`timeout 120 .venv/bin/python -m approaches.phase4.review`. Verified
+the freeze, join and upstream digests. Reviewed the five allowlisted
+outputs and copied them byte-for-byte as drafts. The repeat plot has a
+legend touching a point. Keep `alternatives.md` and all runs private.
+
+At 22:17 UTC the user requested a pause and a checkpoint push. This
+authorizes one push to the existing private origin. No visibility
+change, publication or submission. Research paused with no active jobs.
+See [handoff](handoff.md) for unfinished work.
