@@ -21,3 +21,30 @@ Wall time and peak RSS come from `/usr/bin/time` in the ignored wrapper `scratch
   ~ -45 meV at eps4 and ~ -25 meV at eps10. Argmax tracking also flips sign at nu=0 (symmetric pair), which must not
   be mistaken for a reset. Interpretation: geometry alone is likely degenerate across (theta, eps, r); energy
   depth adds an eps-dominated axis. Follow-up: E2 visual inspection of clean and distorted maps.
+
+## E2 · 8047bf02de244e928b8502a96edbf6ba · visual inspection of clean renders and training draws
+
+- Plan (written 2026-12-17T08:38:40Z, before computing): exploratory. Inspect 12 clean fine-gate renders and
+  the first hard-level draw of each profile among training indices [0, 48) (fitting partition). Purpose:
+  extraction design only (support, smoothing, ridge rules). Command
+  `.venv/bin/python approaches/a3/explore_maps.py scratch/a3/e2_maps.png`. Git SHA
+  `99856e0669b3e840ba6bcc655dea6bd5763c4493`. Output PNG kept in ignored scratch.
+- Status complete, 11.8 s wall, 237 MiB. Result (descriptive): every map shows a sawtooth of descending branches
+  with a pinned plateau at E_F inside each cycle and an upward reset to E_F near nu ~ 1.3-1.45 and 2.3-2.6; the
+  structure is visible under all four hard profiles (warm-broad blurs, miscalibrated shifts and stretches the
+  gate axis). Design consequences: dominant-ridge tracking per side with energy flip on g < 0, reset windows by
+  nominal filling, cycle-1 anchoring between R1 and R2, support |g| <= 28 V.
+
+## E3 · 0063c5160c5c41e5b8932f4bb2138cdf · reference feature table (theory only, extractor v1)
+
+- Plan (written 2026-12-17T08:46:13Z, before computing): exploratory, theory only. Render the 86 clean references at four gate
+  phases and report per-feature template completeness and ranges with extractor v1 (`approaches/a3/extract.py`).
+  Hypothesis: all core features are defined for all 86 templates on the |g| <= 28 V support. Command
+  `.venv/bin/python approaches/a3/featurize.py refs scratch/a3/refs_v1.npz`. Git SHA: commit below.
+
+## T0 · 65ef06ef4006418b84518f722e2856f2 · timing on the first 24 fitting draws
+
+- Plan (written 2026-12-17T08:46:13Z, before computing): training, indices [0, 24) of the fitting partition, as prescribed for
+  timing. Measures generation and extraction time per draw and baseline build/prediction cost to decide prefixes.
+  Command `.venv/bin/python approaches/a3/featurize.py train 0 24 scratch/a3/t0.npz --baseline`. Outcome metrics
+  are not reviewed in this job (timing only).
