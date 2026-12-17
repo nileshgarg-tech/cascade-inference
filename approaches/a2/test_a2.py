@@ -1,5 +1,7 @@
 """Unit and integration tests for A2 weighted multi-template inference."""
+import json
 import math
+from pathlib import Path
 import unittest
 
 import cascade_hunters as ch
@@ -287,6 +289,33 @@ class A2InferenceTests(unittest.TestCase):
         rev = [pred_w5(s) for s in reversed(samples)]
         self.assertEqual(fwd, list(reversed(rev)))
         self.assertEqual(validate(fwd, ["s0", "s1", "s2"]), FULL)
+
+    def test_all_variant_configs_schema_and_execution(self):
+        expected = [
+            ("window5", FULL),
+            ("uniform5", BASE),
+            ("proportional5", BASE),
+            ("vote5", FULL),
+            ("window2", FULL),
+            ("window3", FULL),
+            ("window86", FULL),
+            ("profile5", FULL),
+        ]
+        cfg_dir = Path("configs/a2")
+        if not cfg_dir.is_dir():
+            self.skipTest("configs/a2 not present in isolated worker cwd")
+        sample, _ = training(0)
+        ro = {k: v.copy() for k, v in sample.items()}
+        for arr in ro.values():
+            arr.flags.writeable = False
+        for name, expected_schema in expected:
+            cfg = json.loads((cfg_dir / f"{name}.json").read_text())
+            self.assertEqual(cfg["seed"], 31)
+            self.assertTrue(cfg["plan"].strip())
+            self.assertEqual(cfg.get("files", {}), {})
+            pred = build(cfg["params"], cfg["seed"], {})
+            out = pred(ro)
+            self.assertEqual(validate([out], ["s0"]), expected_schema)
 
 
 if __name__ == "__main__":
