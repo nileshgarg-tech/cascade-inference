@@ -11,3 +11,13 @@ Wall time and peak RSS come from `/usr/bin/time` in the ignored wrapper `scratch
   varies with (theta, eps, r). Purpose: choose extraction support and thresholds. No training, tune, dev or blind
   data. Comparator: none. Command `.venv/bin/python approaches/a3/explore_theory.py`. Seeds: none (deterministic).
   Git SHA: commit containing `approaches/a3/explore_theory.py` (recorded below).
+- Git SHA `9fab03d8fad69fb63d359f0e61318f4ef08fa6e3`. Status complete, 4.4 s wall, < 190 MiB.
+- Result (descriptive, theory only): 86 cascades; theta 1.00-1.10 step 0.02; r=0.8 has eps 4-10 step 1 (7 values),
+  r=0.7/0.9 have eps {4,6,8,10}; (1.10, 0.7) absent. Energy grid -300..300 meV step 0.25; nu grid step 0.1,
+  mirrored to |nu| <= 3.7-4.0 (nu_max varies by cascade). In clean nominal renders, the dominant peak pins near
+  E_F (|E| < 3 meV) after each reset, drifts to negative energy, then jumps back to E_F. Resets lie at
+  nu ~ 1.3-1.45, 2.3-2.6 and 3.0-3.75 and move with all three parameters (e.g. th1.04 r0.8: eps4 1.42/2.58/3.63,
+  eps10 1.32/2.48/3.21; th1.04 eps6: r0.7 1.32/2.27/3.00, r0.9 1.42/2.58/3.74). Excursion depth before reset is
+  ~ -45 meV at eps4 and ~ -25 meV at eps10. Argmax tracking also flips sign at nu=0 (symmetric pair), which must not
+  be mistaken for a reset. Interpretation: geometry alone is likely degenerate across (theta, eps, r); energy
+  depth adds an eps-dominated axis. Follow-up: E2 visual inspection of clean and distorted maps.
