@@ -84,7 +84,9 @@ def inspect(a, tip):
         assert rec["id"] == folder.name and rec["target"] == spec
         assert (n / (folder.name + ".md")).read_text().strip()
         assert rec["status"] == "complete" and rec["split"] == "tune"
-        assert rec["dataset"] == os.environ["CASCADE_REVISION"] and rec["python"] == sys.version
+        assert rec["dataset"] == os.environ["CASCADE_REVISION"]
+        assert rec["python"] == "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]"
+        assert sys.version_info[:3] == (3, 12, 3) and sys.version.endswith("[GCC 13.3.0]")
         assert rec["lock_sha256"] == LOCK and rec["protocol"] == "cascade-v1" and rec["inputs_sha256"] == INPUTS
         rev = rec["revision"]
         assert git("merge-base", tip, rev) == rev

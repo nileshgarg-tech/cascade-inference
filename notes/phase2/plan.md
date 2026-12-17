@@ -42,3 +42,22 @@ records against the fixed roster. No new scientific comparisons. Expect identica
 For all stages use dataset `1f0c22f34ede1c57dea3ca6ab28fa1e456cfeefc`, lock SHA-256
 `49076b577022edcd26ab0c19927475c5fa533cfce9039e9b3201ef892fd1b7c9`,
 starter `8939a6f1ddae4e637b2b1c8d1a9452294f72674d`. Job logs in ignored scratch/phase2.
+
+### Build identification and test plan
+
+The extra provenance assertion in `57015ba93d2c12c959de823dd8ac0f0b02e8c035` failed
+2026-12-17 15:48:21 UTC (0.23 s, 34,680 KiB) before any replay. All 31 Phase 1 and both
+Phase 0 records show CPython 3.12.3 built Aug 31 2026 10:18:26 with GCC 13.3.0.
+All five environments point to /usr/bin/python3.12, now Ubuntu 3.12.3-1ubuntu0.19
+built Dec 15 2026 18:28:39 with GCC 13.3.0. The historical interpreter binary is unverified.
+Check historical strings, current release and compiler explicitly. Protocol pins remain identical.
+The same digest and metric acceptance criteria stand. No shared safeguard changed.
+The earlier inspection of the learning curve used a nonexistent curve_points key, corrected to curve.
+The locked roster has 6+8+7+6 non-baseline specs.
+
+After integration run job `581ae910c2fd416db3aacbf42fb36406` for copying verified A4 products
+and checking all suites, exact same pins and resources. Run unittest discover -s separately on
+tests, approaches/a1/tests, approaches/a2, approaches/a3 and approaches/a4, using the
+respective unchanged test fixtures. Expect no inference or evaluator changes. No model fits
+outside unit fixtures. Then replay exactly the ordered roster by canonical CLI. Keep the
+full runner records and per-launch time logs. No dev launch until every replay matches.
