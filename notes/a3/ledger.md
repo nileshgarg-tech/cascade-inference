@@ -58,3 +58,18 @@ Wall time and peak RSS come from `/usr/bin/time` in the ignored wrapper `scratch
   (ii) Add the adjacent-column reset jump J_k (always defined with a reset) as the primary energy-gap observable;
   S_k kept as a diagnostic, per the goal's "prefer a simpler observable" clause. (iii) Plateau-0 search from
   0.5 V; plateau-0 and e_ref1 no longer require R2. (iv) R2 - R1 <= 15 V guard. Re-run E3 as v2 below.
+- E3 v2 status complete, 14.8 s wall: all features except diagnostic S1 (52/86) and S2 (68/86) complete for all
+  86 templates. Output `scratch/a3/refs_v2.npz` (ignored).
+- T0 status complete, 7.6 s wall: generation 33 ms/draw, extraction 3.1 ms mean (max 3.5 ms), baseline build
+  ~5 s. Decision (timing only): use the full fitting [0, 1032) and diagnostic [1032, 1548) partitions; no prefix.
+  Worker projection for 240 maps: ~15 s reference build + 240 x ~4 ms, far inside the 30 min timeout.
+
+## T1 · d1863e7506b14a4f9b4113e096554774 · fitting partition features, robust scales and in-sample development check
+
+- Plan (written 2026-12-17T08:49:46Z, before computing): training, fitting partition [0, 1032) (86 complete 12-draw blocks).
+  (a) `featurize.py train 0 1032 scratch/a3/fit_feats.npz --baseline`; (b) `fit.py scratch/a3/refs_v2.npz
+  scratch/a3/fit_feats.npz scratch/a3/fit_v2.json` (per-feature median bias and 1.4826 MAD scale with resolution
+  floors, residual correlation); (c) `evaluate_train.py ... scratch/a3/fit_eval.json` scoring all seven predeclared
+  variants and the official baseline on the same draws. Scores in (c) are in-sample for the scales and are
+  development evidence only. Seeds: none (deterministic). Hypothesis: features are available on most draws and
+  scales are of the order of the template spread; no performance hypothesis is assumed.
