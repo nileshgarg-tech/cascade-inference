@@ -99,3 +99,15 @@ Wall time and peak RSS come from `/usr/bin/time` in the ignored wrapper `scratch
   default rule 0 %. In-sample S (scales fitted on these draws, development only): baseline 0.846, core 0.890,
   absolute 0.814, energy 0.858, geometry 0.403, no_pin 0.852, asym 0.867, alternative 0.920.
 - A3 tests after config regeneration: 15/15 pass (18.0 s).
+
+## D1 · 24ca5f55024c45e580ab1708a3d812bc · diagnostic partition [1032, 1548): paired scores and audit (locked configs)
+
+- Plan (written 2026-12-17T08:57:28Z, before computing; configs locked at `34c28333fe0b6ae5af055f46a9315a6220116259`):
+  training diagnostic partition [1032, 1548) (43 complete blocks, 172 per level, 43 per level x profile),
+  first and only use. (a) `featurize.py train 1032 1548 scratch/a3/diag_feats.npz --baseline`;
+  (b) `evaluate_train.py refs_v3.npz diag_feats.npz fit_v3.json diag_eval.json --boot`: all seven variants and
+  the official baseline on identical draws; paired percentile bootstrap of Delta S (variant - baseline),
+  within-level resampling, 10,000 replicates, seed 3103; (c) `audit.py refs_v3.npz diag_feats.npz fit_v3.json
+  audit_diag.json`: H1/H2 audit as preregistered. Comparator: baseline/official (seed-free). Hypotheses: H1-H3
+  as in prereg.md; no performance gain assumed. No design change follows except a disclosed bug fix before
+  tuning.
