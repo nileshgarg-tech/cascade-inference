@@ -91,3 +91,11 @@ Wall time and peak RSS come from `/usr/bin/time` in the ignored wrapper `scratch
 - Plan (written 2026-12-17T08:53:42Z, before computing): identical commands to T1 with extractor v3, outputs
   `scratch/a3/refs_v3.npz`, `scratch/a3/fit_feats_v3.npz`, `scratch/a3/fit_v3.json`, `scratch/a3/fit_eval_v3.json`;
   then regenerate configs/a3/*.json and re-run the A3 tests. Same partition [0, 1032), no seeds.
+- T1v3 status complete. refs 18.9 s (all features complete for 86/86 templates except diagnostic S1 73/86,
+  S2 72/86); featurize 52.8 s incl. baseline; fit 0.3 s; eval 0.8 s; peak RSS 237 MiB. Fit JSON sha256
+  `f7c25d92a0e3a0de49a7d31583eb4246497fbf6a39bffcfa9b9446ad4795e120` (curated copy in
+  `results/curated/a3/fit_v3.json`). Availability on [0, 1032): R1, J1, dep1, epin 1.000; cycle-1 features 0.986;
+  plateau-0 0.984-0.997; S1 0.834; S2 0.828. Fallback rates (core): geometry 1.4 %, weight 1.4 %, energy 0 %;
+  default rule 0 %. In-sample S (scales fitted on these draws, development only): baseline 0.846, core 0.890,
+  absolute 0.814, energy 0.858, geometry 0.403, no_pin 0.852, asym 0.867, alternative 0.920.
+- A3 tests after config regeneration: 15/15 pass (18.0 s).
