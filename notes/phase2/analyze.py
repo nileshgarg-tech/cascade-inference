@@ -142,7 +142,10 @@ def summary(m):
                            coverage_2sigma=None, near_vs_baseline=paired(mask, m["near"], j, 0),
                            exact_vs_baseline=paired(mask, m["exact"], j, 0))
                 if l == "all":
-                    row["weighted_near"] = float(m["weights"][mask] @ m["near"][mask, j] / (2*n))
+                    row["weighted_near"] = sum(
+                        w * float(m["near"][mask & (level == name), j].mean())
+                        for w, name in enumerate(LEVELS, 1)
+                    ) / 6
                 if j == 2:
                     row.update(coverage_2sigma=float(m["covered"][mask].mean()),
                                covered_n=int(m["covered"][mask].sum()),
@@ -280,7 +283,9 @@ def export_dev(folder):
     verify("theory")
     verify("pseudo/dev")
     answers = ch.dev_answers()
-    stratum_counts(answers, 5)
+    # The official set is balanced by difficulty only, unlike the synthetic cohorts.
+    assert len(answers) == 60 and {a["profile"] for a in answers.values()} == set(PROFILE)
+    assert all(sum(a["level"] == l for a in answers.values()) == 20 for l in LEVELS)
     for r in base:
         path = Path("runs", r["id"], r["outputs"][CONTROL]["csv"])
         assert evaluate(path, answers, 20) == r["outputs"][CONTROL]["metrics"]

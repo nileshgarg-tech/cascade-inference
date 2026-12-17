@@ -84,3 +84,14 @@ successful canonical holdout at the formal freeze SHA. Run
 Reconstitute exactly those inputs and answers privately by protocol, verify digest and
 reconcile all metrics without further predictions. Use the identical predeclared contrasts,
 thresholds, uncertainty and tie rules in the formal freeze. No unpaired significance tests.
+
+### Official development denominators
+
+All four canonical development records completed. The first aggregate export at 15:57:28 UTC
+failed a lead analysis assumption (1.60 s, 105,368 KiB), after writing tuning.json and before
+development aggregation. The official set balances difficulty only. For miscalibrated, mixed,
+noisy-tip and warm-broad the observed cell counts are 6/4/4/6 easy, 6/4/7/3 medium and 5/5/7/3
+hard. Use these denominators and compute any profile-specific weighted rate from the three
+level rates. Retain the 20-per-cell requirement for the synthetic holdout. Re-export to a
+fresh ignored directory and compare the original tuning export. No new runner calls, model,
+scorer, holdout rule or candidate changes. Same analysis job, pins and limits.
