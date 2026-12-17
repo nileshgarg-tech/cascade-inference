@@ -134,3 +134,19 @@ Wall time and peak RSS come from `/usr/bin/time` in the ignored wrapper `scratch
 - Interpretation: on fresh draws of known templates the feature matcher is competitive with the baseline; only
   alternative's interval excludes zero. This is training evidence about these draws, not a tuning or generalization
   claim. No design change follows from D1.
+
+## Tuning looks (8 of 8, cap reached) · runner records
+
+- Run at revision `607b47c084a9b78bef5478908a04c9aeb357a139` (method sources and configs identical to the lock),
+  identical inputs_sha256 `569d37a6...4286`. Notes per run in `notes/a3/<run-id>.md`; curated copies with
+  completed interpretation in `results/curated/a3/tune/`. S: baseline 0.825 (20090005Z-db076d4e), core 0.983
+  (20090019Z-2fd0001f), absolute 0.883 (20090041Z-ca216224), energy 0.942 (20090101Z-a77c5a47), geometry 0.367
+  (20090122Z-1d62eb05), no_pin 0.925 (20090143Z-72fd92a1), asym 0.967 (20090203Z-660fa82a), alternative 0.950
+  (20090223Z-2d4269cc). All complete, no failures, no rerolls. Wall 12.3-20.7 s each (incl. runner overhead).
+
+## F1 · 09ed12823af744379409f34a5aec8408 · curated figures v1
+
+- Plan (written 2026-12-17T09:05:11Z, before computing): `.venv/bin/python approaches/a3/figures.py` regenerates
+  figures/curated/a3/fig1-fig4 (PDF + 200 dpi PNG) from curated aggregates (audit_diag, diag_eval, tune records)
+  and one clean theory render per eps for fig 4. No per-case data. Rights: figures show derived aggregates of the
+  public IPT theory grid and A3's own synthetic draws; no experimental (Xiao 2026, Yu 2022) or third-party images.
