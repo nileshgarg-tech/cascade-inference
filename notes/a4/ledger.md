@@ -91,3 +91,4 @@
 | P1 | `3555e04955fc4b5e829cc1453d65b225` | Off-runner pilot | `pilot_24` (`[0,24)` -> `[12000,12060)`) | `6985be98` | `complete` | `0.3583` (chk60) | `4.16` | Replay OK; `39.9 ms/parent`; `370.6 MiB` RSS; proj 240-map pred `0.222 s` |
 | L1 | `20261217T090332Z-60485401ec004768b72d8db323cea438` | Tune Look 1/7 | `baseline/official` | `ed04bfe2` | `complete` | `0.8250` (tune) | `10.16` | `inputs_sha256=569d37a6...`; E=1.00, M=1.00, H=0.65 |
 | LC | `f40c23326af94f82ab01ba8a5a7c3a95` | Off-runner LC | `learning_curve_direct` (`N=120..4128`) | `dffbef57` | `complete` | `0.9938` (chk240) | `191.61` | Locked `N_locked=4128`; ridge ref `0.9521`; `608.6 MiB` RSS |
+| FV | `2d1c3411335242c2a1fe6d982b3ba357` | Off-runner fit | 6 matched variants at `N=4128` | `1cb3af39` | `complete` | `0.981–1.000` (chk240) | `183.40` | Bitwise `direct` match; `joint` aux `R^2=0.969–0.982`; `enc_diff=5.96` |
