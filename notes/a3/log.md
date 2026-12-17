@@ -48,3 +48,20 @@ conflict.
   support, reset jumps J_k, plateau-0 fixes) after theory-only template completeness checks; v2 -> v3 (reset
   bracket preference) after a failing unit test. Both documented in `notes/a3/ledger.md`.
 - Pre-tuning checks at `2c9ff31`: shared tests 5/5 and A3 tests 15/15 pass; tree clean.
+| Tuning looks 1-8 (cap reached) | 8.2 min | 237 MiB |
+| Figures, CT-QMC qualitative check, final tests, theory check, final figure render (end of session) | 9.5 min | 237 MiB |
+
+## 2026-12-17 · Tuning, analysis and handoff
+
+- Eight tuning looks at `607b47c084a9b78bef5478908a04c9aeb357a139` (identical inputs_sha256), all complete:
+  baseline 0.825, core 0.983, absolute 0.883, energy 0.942, geometry 0.367, no_pin 0.925, asym 0.967,
+  alternative 0.950. Notes per run in `notes/a3/<run-id>.md`, curated records in `results/curated/a3/tune/`.
+- Report: `notes/a3/report.md`. Figures: `figures/curated/a3/` (README with captions, run IDs, uncertainty and
+  rights). Curated aggregates: `results/curated/a3/`.
+- Recommendation (preregistered rule): `a3/core` (configs/a3/core.json, lock `34c2833`) for independent lead
+  confirmation. Paired training evidence for core is inconclusive (+0.027 [-0.017, +0.072]); `a3/alternative` has
+  the stronger paired training estimate (+0.061 [+0.019, +0.105]) but lost on tuning. Gain concentrates in gate
+  miscalibration; losses under energy broadening and in easy-level exact recovery.
+- Totals: 9.5 compute minutes of 45, peak RSS 237 MiB, < 3 MB local ignored storage (runs 148 KB, scratch
+  2.3 MB), no network, no artifacts. No dev, holdout, blind or real-data access. No outstanding blockers.
+- Stopping condition reached: planned endpoint (all eight looks, analysis and handoff complete).

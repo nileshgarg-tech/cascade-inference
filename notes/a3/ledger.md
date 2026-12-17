@@ -150,7 +150,7 @@ Wall time and peak RSS come from `/usr/bin/time` in the ignored wrapper `scratch
   figures/curated/a3/fig1-fig4 (PDF + 200 dpi PNG) from curated aggregates (audit_diag, diag_eval, tune records)
   and one clean theory render per eps for fig 4. No per-case data. Rights: figures show derived aggregates of the
   public IPT theory grid and A3's own synthetic draws; no experimental (Xiao 2026, Yu 2022) or third-party images.
-- F1 status complete: 19.3 s, re-rendered after layout fixes (17.2 s; caption note added for B = 0). Outputs
+- F1 status complete: 19.3 s, re-rendered after layout fixes (17.2 s) and once more from the committed script after the B = 0 caption note (F1-figures-r3). Outputs
   figures/curated/a3/fig1-fig4 (.pdf vector, .png 200 dpi), each < 0.4 MB.
 
 ## Q1 · e2359c10e8a745b7874a70663580484e · qualitative CT-QMC structural check (after lock)
@@ -162,3 +162,16 @@ Wall time and peak RSS come from `/usr/bin/time` in the ignored wrapper `scratch
   A rather than f-projected. Therefore qualitative only, no attribution to the solver, no parameter prediction
   reported, no use in fitting or selection. Command `.venv/bin/python approaches/a3/qmc_check.py
   scratch/a3/refs_v3.npz scratch/a3/qmc_check.json`.
+- Q1 status complete, 5.0 s, 129 MiB. CT-QMC grid nu -3.9995..4.0012 (325 points), w step 0.5 meV, +-250 meV.
+  Landmarks resolved (R1 11.25 V, R2 21.6 V, plateaus) but 15 of 19 checked features fall outside the IPT
+  reference range (e.g. P1 0.735 vs <= 0.511, J1 18.9 vs >= 22.1 meV, R1 11.25 vs >= 12.9 V, Lb 0.245 vs
+  <= 0.177). Interpretation: qualitative only; parameters unverified and observable mismatched, so no solver
+  attribution. Curated: `results/curated/a3/qmc_check.json`. Not used for any setting.
+
+## Handoff checks (2026-12-17)
+
+- Final A3 tests 15/15 pass (21.6 s) and theory check passes at the handoff revision; worker-staged sources and
+  configs unchanged since the lock `34c2833` (empty `git diff 34c2833 HEAD` on method, extract, refs, matcher,
+  variants, tests and configs).
+- Unwrapped helper calls (not in the wrapper ledger, each < 1 s, total < 10 s): UUID generation, two
+  `make_configs.py` invocations, record/table summaries and note generation from curated aggregates.
