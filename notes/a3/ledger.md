@@ -111,3 +111,26 @@ Wall time and peak RSS come from `/usr/bin/time` in the ignored wrapper `scratch
   audit_diag.json`: H1/H2 audit as preregistered. Comparator: baseline/official (seed-free). Hypotheses: H1-H3
   as in prereg.md; no performance gain assumed. No design change follows except a disclosed bug fix before
   tuning.
+- D1 status complete. (a) 27.4 s (generation 16.0 s, extraction 3.4 ms/draw, incl. baseline); (b) 4.3 s;
+  (c) 38.1 s; peak RSS 237 MiB. n = 516 (172 per level, 43 per level x profile). Curated aggregates:
+  `results/curated/a3/diag_eval.json` (sha256 6f348ff0...ab6c), `results/curated/a3/audit_diag.json`
+  (sha256 142680f2...70d9). No per-draw rows exported.
+- Scores (held-out training diagnostic; weighted near S; Delta S vs baseline with paired 95% percentile interval,
+  10,000 within-level resamples, seed 3103): baseline 0.856 (near 172/156/133 of 172 easy/medium/hard);
+  core 0.883, +0.027 [-0.017, +0.072]; absolute 0.838, -0.017 [-0.060, +0.025]; energy 0.897, +0.042
+  [-0.005, +0.088]; geometry 0.357, -0.499 [-0.552, -0.443]; no_pin 0.850, -0.006 [-0.053, +0.043]; asym 0.876,
+  +0.020 [-0.022, +0.064]; alternative 0.917, +0.061 [+0.019, +0.105]. Core is worse than baseline on easy
+  (166 vs 172) and better on medium (164 vs 156) and hard (139 vs 133). Fallback: geometry and weight 1.6 % each
+  (cycle-1 R2 censored), energy 0 %, default 0 %.
+- Audit highlights (training descriptive): energy observables carry nearly all eps and r information (single-
+  feature truth-vs-neighbour discrimination: J1 eps 0.977, de85 eps 0.952, J2 r 0.929); theta is weakest for
+  every feature (best J2 0.819) and is the weak Jacobian direction (|v_theta| ~ 0.89 for core and absolute);
+  relative geometry alone has a rank-deficient Jacobian on >= 10 % of templates (q10 smallest singular value 0).
+  H2: relative minus absolute discrimination on miscalibrated / mixed draws - energy theta +0.089 [+0.027,
+  +0.151] / +0.101 [+0.031, +0.171], eps +0.078 [+0.043, +0.116] / +0.066 [+0.035, +0.101], r inconclusive;
+  geometry eps +0.062 [+0.016, +0.112] / +0.031 [-0.023, +0.085], theta and r inconclusive (r slightly negative).
+  Mirror diagnostic (kept separate): paired R1/R2 ratio available 0.96, no pairing errors (|residual| > 0.05),
+  median |residual| 0.007-0.009 on miscalibrated/mixed versus 0.019 one-sided.
+- Interpretation: on fresh draws of known templates the feature matcher is competitive with the baseline; only
+  alternative's interval excludes zero. This is training evidence about these draws, not a tuning or generalization
+  claim. No design change follows from D1.
