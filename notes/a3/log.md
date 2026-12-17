@@ -35,3 +35,16 @@ conflict.
 | Checkpoint | Cumulative compute | Peak RSS |
 |---|---:|---:|
 | Preflight (theory check, shared tests) | 15.7 s | 188 MiB |
+| Extractor v1-v3, references, T0/T1/T1v3 training fits, tests | 4.0 min | 237 MiB |
+| Lock (configs + prereg) `34c28333fe0b6ae5af055f46a9315a6220116259` | - | - |
+| D1 diagnostic partition, audit, pre-tuning tests | 5.6 min | 237 MiB |
+
+## 2026-12-17 · Lock and pre-tuning status
+
+- Locked spec: `notes/a3/prereg.md` at `34c28333fe0b6ae5af055f46a9315a6220116259` (configs/a3/*.json, extractor v3).
+  Later commits before tuning add only the audit script, ledger entries and curated aggregates; the method
+  sources and configs staged into the worker are unchanged since the lock.
+- Deviations so far (all before the lock and before any tuning look): extractor v1 -> v2 (reference landmark
+  support, reset jumps J_k, plateau-0 fixes) after theory-only template completeness checks; v2 -> v3 (reset
+  bracket preference) after a failing unit test. Both documented in `notes/a3/ledger.md`.
+- Pre-tuning checks at `2c9ff31`: shared tests 5/5 and A3 tests 15/15 pass; tree clean.
