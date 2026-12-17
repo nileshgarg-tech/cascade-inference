@@ -109,7 +109,8 @@ def fig_sensitivity(audit):
     cb.ax.tick_params(labelsize=6)
     fig.text(0.01, 0.005, f"Training diagnostic draws [1032, 1548), n = {audit['n']} (172 per level); references: 86 "
              "IPT templates. Discrimination: share of draws whose true template is closer (Huber on fitted scale) "
-             "than its same-slice neighbours; ties/unavailable = 0.5. n/a: undefined (S1/S2 lack some templates). "
+             "than its same-slice neighbours; ties/unavailable = 0.5. n/a: undefined (S1/S2 lack some templates). B = 0: the "
+             "median matched template change is exactly zero (quantized landmark). Units in brackets. "
              f"{VERSION}.", fontsize=5.8, color=INK2, wrap=True)
     fig.tight_layout(rect=(0, 0.035, 1, 1))
     save(fig, "fig1_sensitivity_heatmap")
@@ -141,9 +142,9 @@ def fig_raw_vs_robust(audit):
                 a.set_title(AXLAB[ax], fontsize=8)
             if c == 0:
                 a.set_ylabel(title, fontsize=8)
-            if r == 2:
-                a.set_xlabel("discrimination (truth closer than neighbour)")
     axs[0, 0].set_xlim(0.45, 1.02)
+    fig.supxlabel("discrimination: share of draws with the true template closer than its same-slice neighbour",
+                  fontsize=8, y=0.045)
     fig.legend(loc="upper center", ncol=2, frameon=False, bbox_to_anchor=(0.5, 1.0))
     fig.text(0.01, 0.005, "Training diagnostic draws [1032, 1548), 129 per profile (43 per level). Points: mean credit; "
              "bars: 95% percentile interval, 10,000 whole-draw resamples within levels, seed 3103. Dotted line: "
@@ -156,7 +157,8 @@ def fig_scores(diag, tune):
     """By-level near-hit rates and weighted S: tuning runner (top) and training diagnostic (bottom)."""
     fig, axs = plt.subplots(2, 4, figsize=(9.6, 5.4), sharey=True, gridspec_kw={"width_ratios": [1, 1, 1, 1.9]})
     names = {"baseline/official": "baseline/official", **{m: m for m in METHODS}}
-    for r, (src, label) in enumerate(((tune, "Tuning runner"), (diag, "Training diagnostic"))):
+    for r, (src, label) in enumerate(((tune, "Tuning runner (n = 20 per level)"),
+                                      (diag, "Training diagnostic (n = 172 per level)"))):
         for c, col in enumerate(LEVELS + ("S",)):
             a = axs[r, c]
             for i, m in enumerate(METHODS):
@@ -188,15 +190,17 @@ def fig_scores(diag, tune):
             a.set_xticks([0, 0.5, 1.0])
             a.set_yticks(range(len(METHODS)), METHODS)
             a.set_ylim(len(METHODS) - 0.5, -0.5)
-            a.set_title(f"{label}: " + ("weighted S" if col == "S" else f"{col} near-hit"), fontsize=7.5)
+            a.set_title("weighted S" if col == "S" else f"{col} near-hit", fontsize=7.5)
+            if c == 0:
+                a.annotate(label, xy=(0, 1.13), xycoords="axes fraction", fontsize=8.5, fontweight="bold",
+                           color=INK, ha="right")
             a.grid(axis="x", color="#e6e6e6", lw=0.6)
-    tune_ids = ", ".join(sorted(t["id"][-6:] for t in tune.values()))
-    fig.text(0.01, 0.005, "Top: tune split (20 per level), one run each at revision 607b47c, identical inputs_sha256; "
-             f"run IDs ...{tune_ids}. Bottom: training diagnostic [1032, 1548), 172 per level; ΔS = paired percentile "
+    fig.text(0.01, 0.005, "Top: tune split (20 per level), one run each at revision 607b47c, identical inputs_sha256 "
+             "(run IDs in figures/curated/a3/README.md). Bottom: training diagnostic [1032, 1548), 172 per level; ΔS = paired percentile "
              "95% interval versus baseline (10,000 within-level resamples, seed 3103). Bars on levels: Wilson 95% "
              "interval of a single proportion (not paired). Dashed: baseline. Dark blue: eligible candidates; light "
              f"blue: controls. {VERSION}.", fontsize=5.6, color=INK2, wrap=True)
-    fig.tight_layout(rect=(0, 0.05, 1, 1))
+    fig.tight_layout(rect=(0, 0.05, 1, 0.97), h_pad=2.5)
     save(fig, "fig3_scores_by_level")
 
 
@@ -206,7 +210,7 @@ def fig_trajectory():
     from refs import render
     fig, a = plt.subplots(figsize=(6.4, 3.2))
     shades = {4: "#84b9f3", 6: "#2370cd", 10: "#0e3d7e"}
-    for eps, color in shades.items():
+    for k, (eps, color) in enumerate(shades.items()):
         f, info = extract(*render(f"th1.04_xi10_eps{eps}", 0.0), cfg=REF_CFG, details=True)
         G, es = info["G"], info["estar"]
         m = (G > 0) & (G <= 28)
@@ -216,17 +220,16 @@ def fig_trajectory():
             if np.isfinite(sd[key]):
                 a.axvline(sd[key], color=color, lw=0.7, ls="--")
         if np.isfinite(sd["W1"]):
-            a.axvspan(sd["R1"], sd["R1"] + sd["W1"], ymin=0.86, ymax=0.9, color=color, alpha=0.8, lw=0)
-        a.text(G[m][-1] + 0.3, es[m][-1], f"ε={eps}", fontsize=6.5, color=INK, va="center")
+            a.axvspan(sd["R1"], sd["R1"] + sd["W1"], ymin=0.92 - 0.05 * k, ymax=0.95 - 0.05 * k, color=color, lw=0)
     a.axhline(0, color=GREY, lw=0.6)
     a.set_xlabel("gate (V), g > 0 side, nominal calibration")
     a.set_ylabel("dominant ridge energy E* (meV)")
     a.legend(frameon=False, fontsize=7, loc="lower left")
     a.set_xlim(0, 31)
-    fig.text(0.01, 0.01, "Clean IPT references θ = 1.04°, w₀/w₁ = 0.8, phase 0. Dashed: detected resets R1, R2; "
-             "bars at top: cycle-1 pinned plateau [R1, Q1]. Theory only; no measurement distortions. "
-             f"{VERSION}.", fontsize=5.8, color=INK2)
-    fig.tight_layout(rect=(0, 0.04, 1, 1))
+    fig.text(0.01, 0.01, "Clean IPT references θ = 1.04°, w₀/w₁ = 0.8, gate phase 0. Dashed: detected resets R1, R2 "
+             "(ε = 6 and 10 coincide at 12.5 V);\nbars at top: cycle-1 pinned plateau [R1, Q1] per ε. Theory only; "
+             f"no measurement distortions. {VERSION}.", fontsize=5.8, color=INK2)
+    fig.tight_layout(rect=(0, 0.07, 1, 1))
     save(fig, "fig4_branch_trajectory")
 
 

@@ -150,3 +150,15 @@ Wall time and peak RSS come from `/usr/bin/time` in the ignored wrapper `scratch
   figures/curated/a3/fig1-fig4 (PDF + 200 dpi PNG) from curated aggregates (audit_diag, diag_eval, tune records)
   and one clean theory render per eps for fig 4. No per-case data. Rights: figures show derived aggregates of the
   public IPT theory grid and A3's own synthetic draws; no experimental (Xiao 2026, Yu 2022) or third-party images.
+- F1 status complete: 19.3 s, re-rendered after layout fixes (17.2 s; caption note added for B = 0). Outputs
+  figures/curated/a3/fig1-fig4 (.pdf vector, .png 200 dpi), each < 0.4 MB.
+
+## Q1 · e2359c10e8a745b7874a70663580484e · qualitative CT-QMC structural check (after lock)
+
+- Plan (written 2026-12-17T09:07:14Z, before computing): apply the locked extractor (REF_CFG, four phases) to public CT-QMC
+  `theory/qmc/cascade_plot_2` (THF, strain 0, 11.6 K, symmetric, total local A) rendered exactly like a reference,
+  and compare core and selected raw features with the range of the 86 IPT references. Unmatched conditions known
+  in advance: the parameter point (theta, eps, w0/w1) is not stated in the README or for_ai.pdf; observable is total
+  A rather than f-projected. Therefore qualitative only, no attribution to the solver, no parameter prediction
+  reported, no use in fitting or selection. Command `.venv/bin/python approaches/a3/qmc_check.py
+  scratch/a3/refs_v3.npz scratch/a3/qmc_check.json`.
