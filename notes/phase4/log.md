@@ -72,3 +72,15 @@ The three comparison fixtures passed. The first theory-only job
 comparison was computed. Check coordinate multiplicity, repeat agreement
 and rectangularity of all five sources in a separate logged job before
 deciding whether a representation is defensible.
+
+At 22:02 UTC and before computing solver comparisons, audit
+`p4-d2257567646e45518efabde85e1881a9` found 223 exactly repeated
+frequency coordinates (largest range 2.72 × 10⁻¹³) and two distinct
+spectra at ν = −2 in group 1. Amendment for the rerun only concerns
+input layout. Coalesce frequencies agreeing to 9 decimal places in meV,
+requiring spectral spread ≤10⁻⁸ for every row, and keep one copy.
+Analyze **both** ν = −2 spectra as separate alternatives (1, 1b)
+with no averaging or preference. They are one reference group. Group 5
+actually extends slightly past zero, so restrict to nonpositive native
+fillings. The other three sources are rectangular with unique pairs.
+The locked comparison metrics and all experimental outputs stay fixed.

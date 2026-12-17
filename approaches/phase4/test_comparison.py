@@ -2,7 +2,7 @@
 import unittest
 import numpy as np
 
-from .qmc import increments, rectangular, distribution
+from .qmc import increments, rectangular, distribution, madrid
 from .reveal import contrast
 
 
@@ -20,6 +20,19 @@ class Comparisons(unittest.TestCase):
         raw[-1] = raw[0]
         with self.assertRaises(ValueError):
             rectangular(raw, True)
+
+    def test_madrid_repeated_coordinates(self):
+        w = np.array([-1., -1. + 1.e-13, 1.])
+        nu = np.array([-2., -2., 0.])
+        data = np.array([[1., 1., 2.], [3., 3., 4.], [6., 6., 8.]])
+        for second, expected in ((False, 1.), (True, 3.)):
+            v, e, y = madrid(nu, w, data, second)
+            np.testing.assert_array_equal(v, [-2., 0.])
+            np.testing.assert_array_equal(e, [-1., 1.])
+            self.assertEqual(y[0, 0], expected)
+        data[0, 0] += 1.
+        with self.assertRaises(ValueError):
+            madrid(nu, w, data, False)
 
     def test_slopes_conditioned_on_material(self):
         points = [(1, 4, .8), (1, 6, .8), (1.02, 4, .8), (1, 4, .9)]

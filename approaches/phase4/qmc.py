@@ -28,12 +28,32 @@ def rectangular(values, is_nu):
     return nus, energy, arr
 
 
+def madrid(nu, w, a, second):
+    # The first group includes overlapping energy meshes and two distinct
+    # spectra at nu=-2. Keep both filling choices as separate sensitivity cases.
+    u, first, count = np.unique(np.round(w, 9), return_index=True, return_counts=True)
+    for coord in u[count > 1]:
+        if np.ptp(a[:, np.round(w, 9) == coord], axis=1).max() > 1e-8:
+            raise ValueError("Conflicting duplicate frequencies")
+    v, multiplicity = np.unique(nu, return_counts=True)
+    if not np.array_equal(v[multiplicity > 1], [-2.]) or (nu == -2.).sum() != 2:
+        raise ValueError("Unexpected repeated fillings")
+    take = np.ones(len(nu), dtype=bool)
+    take[np.flatnonzero(nu == -2.)[0 if second else 1]] = False
+    return nu[take], u, a[take][:, first]
+
+
 def source(group):
+    second = group == "1b"
+    if second:
+        group = 1
     path = ch.data_dir() / "theory/qmc" / f"cascade_plot_{group}"
     if group == 1:
         nu, w, a = [np.loadtxt(path / f"{name}.dat") for name in ("nu", "w", "cascades_full")]
+        nu, w, a = madrid(nu, w, a, second)
     elif group == 5:
         nu, w, a = rectangular(np.loadtxt(path / "A_tot.csv", delimiter=",", skiprows=1), True)
+        nu, a = nu[nu <= 0], a[nu <= 0]
     elif group in (2, 3, 6):
         filename = "aw_tot.dat" if group != 6 else "Aw_tot.dat"
         nu, w, a = rectangular(np.loadtxt(path / filename), False)
@@ -124,7 +144,7 @@ def scan(points, references, obs, readout):
 def process(groups):
     outputs, missing = {}, {}
     raw = {}
-    for group in groups:
+    for group in [*groups, "1b"]:
         nu, w, a = source(group)
         grid = NU[(NU >= nu.min() - .005) & (NU <= nu.max() + .005)]
         ix = nearest(nu, grid)
@@ -136,7 +156,7 @@ def process(groups):
                     on_grid=len(grid), negative_fraction=float((a < 0).mean()))
         print("QMC", group, info, flush=True)
         raw[group] = (grid, w, a[ix])
-        outputs[group] = dict(info=info)
+        outputs[str(group)] = dict(info=info)
     for key, (limit, sigma) in SETTINGS.items():
         energy = energy_grid(limit)
         points, tables = library(energy, {p: (p, sigma) for p in ("f", "total")})
@@ -153,7 +173,7 @@ def process(groups):
                 if idx not in cache:
                     cache[idx] = [reference(energy, grid, t) for t in tables[projection]]
                 data[projection] = scan(points, cache[idx], obs, desc)
-            outputs[group][key] = data
+            outputs[str(group)][key] = data
             print(group, key, {k: v["top"][0] for k, v in data.items() if k != "readout"}, flush=True)
     return outputs, missing
 
@@ -161,6 +181,7 @@ def process(groups):
 def main():
     cfg = load(Path("configs/phase4/study.json"))
     with job("qmc", "Reference theory only, five local QMC groups vs 86 IPT templates",
+             previous="p4-d2257567646e45518efabde85e1881a9",
              seeds="none", config=SETTINGS, groups=cfg["qmc_groups"]) as (folder, record):
         results, missing = process(cfg["qmc_groups"])
         record["excluded"] = missing
