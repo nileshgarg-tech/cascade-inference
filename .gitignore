@@ -69,3 +69,23 @@ credentials*
 .vscode/
 .idea/
 .DS_Store
+
+# Local experiment products. Review only small, curated exports.
+runs/
+artifacts/
+scratch/
+.worktrees/
+submission/*
+!submission/.gitkeep
+!results/curated/
+!figures/curated/
+*.csv
+*.tsv
+*.arrow
+*.bin
+*.joblib
+*.onnx
+*.sqlite*
+*.zarr/
+*.p12
+*.pfx
