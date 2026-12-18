@@ -54,7 +54,7 @@ For real STM maps, the predeclared primary method profiled gate calibration inde
 | Wong Fig. 1c, low resolution | 1.04° | 10 | 0.7 | 1.06° | 0.144 |
 | Wong Fig. 1c, high resolution | 1.02° | 8 | 0.7 | 1.06° | 0.219 |
 | Oh Fig. 1c, AA site | 1.06° | 10 | 0.8 | 1.13° | 0.065 |
-| Choi Fig. 4a, AB site | 1.04° | 10 | 0.7 | 1.06° | 0.155 |
+| Choi Fig. 4a, AB site, scaled gate | 1.04° | 10 | 0.7 | 1.06° | 0.155 |
 
 ![Measured and modeled peak energies against fitted filling for four STM scans. Several predicted returns to the Fermi level are missing in the measurements.](figures/curated/phase4/ridges.png)
 

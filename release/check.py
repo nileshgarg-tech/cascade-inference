@@ -6,7 +6,7 @@ import subprocess
 from urllib.parse import unquote, urlsplit
 
 from evaluation.check import DIGESTS, REV, sha
-from notes.phase2.figures import validate
+from notes.phase2.figures import SPECS, validate
 from notes.phase2.provenance import STARTER
 from release.submissions import check_files
 
@@ -63,11 +63,43 @@ def check_docs(files):
     print(f"Checked {count} local links across {len(docs)} Markdown files")
 
 
+def table_rows(path, first_column):
+    """Read a simple pipe table without depending on Markdown boldface."""
+    lines = Path(path).read_text().replace("**", "").splitlines()
+    header = next(i for i, line in enumerate(lines) if line.startswith(f"| {first_column} |"))
+    for line in lines[header + 2:]:
+        if not line.startswith("|"):
+            break
+        yield [cell.strip() for cell in line.strip("|").split("|")]
+
+
+def check_tables(cohort):
+    scores = table_rows("README.md", "Frozen method")
+    for spec, row in zip(SPECS, scores, strict=True):
+        label = "Official baseline" if spec == "baseline/official" else spec.replace("/", " ").capitalize()
+        counts = cohort["groups"]["all/all"][spec]
+        ticks = cohort["analysis"]["methods"][spec]["ticks"]
+        expected = [label, str(ticks), f"{ticks / 480:.2%}", str(counts["near_n"]), str(counts["exact_n"])]
+        if row != expected:
+            raise ValueError(f"README disagrees with synthetic evidence for {spec}")
+
+    # Phase 4 uses the same panel names in the handoff and public table.
+    matches = table_rows("notes/phase4/handoff.md", "STM scan")
+    panels = table_rows("README.md", "STM panel")
+    for original, public in zip(matches, panels, strict=True):
+        if public != original:
+            raise ValueError(f"README disagrees with experimental handoff for {original[0]}")
+    print("Matched both README tables to the scientific records")
+
+
 def check_evidence():
     manifest = json.loads(Path("release/manifest.json").read_text())
     check_files(manifest["tracked_sha256"])
     assert manifest["starter"] == STARTER and manifest["dataset"] == REV
     assert manifest["theory_sha256"] == DIGESTS["theory"]
+    freeze = json.loads(Path("evaluation/freezes/phase2.json").read_text())
+    assert freeze["frozen"] and freeze["candidates"] == list(SPECS)
+    check_files({f"configs/{spec}.json": h for spec, h in freeze["config_sha256"].items()})
     config = json.loads(Path("configs/a4/direct.json").read_text())
     assert manifest["seed"] == config["seed"]
     for name, digest in config["files"].items():
@@ -75,6 +107,7 @@ def check_evidence():
 
     cohort = json.loads(Path("results/curated/phase2/holdout.json").read_text())
     validate(cohort)
+    check_tables(cohort)
     assert cohort["record"]["revision"] == manifest["freeze"]
     assert cohort["analysis"]["recommendation"] == manifest["selection"]
     for name, values in cohort["groups"]["all/all"].items():

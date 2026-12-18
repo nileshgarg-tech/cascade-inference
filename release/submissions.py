@@ -1,6 +1,7 @@
 """Verify local submission custody. Only --prepare-task3 can create a file."""
 import argparse
 import csv
+import hashlib
 import io
 import math
 import os
@@ -116,7 +117,10 @@ def main():
     for path in (TASK2, TASK3, RECEIPT):
         subprocess.run(["git", "check-ignore", "-q", str(path)], check=True)
     verify_task2(manifest)
-    verify_or_create(TASK3, task3_bytes(frozen_panels()), args.prepare_task3)
+    payload = task3_bytes(frozen_panels())
+    if hashlib.sha256(payload).hexdigest() != manifest["task3_sha256"]:
+        raise ValueError("Experimental export differs from the reviewed CSV")
+    verify_or_create(TASK3, payload, args.prepare_task3)
     check_files(manifest["private_sha256"])
     for path, count in ((TASK2, COUNT), (TASK3, len(PANELS))):
         print(f"{path}  {count} rows  SHA-256 {sha(path)}")
