@@ -15,8 +15,12 @@ scans. Negative fillings in the IPT library come from particle–hole mirroring.
 
 ## Regeneration
 
+Run `make figures` for the three PNGs from the [tracked plotting subset](../../../results/curated/phase4/README.md).
+
+## Original custody check
+
 The corrected render at `6ae2d0e` used
-`runs/p4-f4373d2bbecd4974b95ac592e0e71ea8`. Exact regeneration
+`runs/p4-f4373d2bbecd4974b95ac592e0e71ea8`. The full study review
 uses the ignored private evidence, the pinned local environment and clean
 main. The review command verifies the existing seal, source joins, artifact
 and predecessor products, and compares the five curated files byte for byte.
