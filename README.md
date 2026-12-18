@@ -8,11 +8,11 @@ Submission for Challenge 2.3 of the [Machine Learning for Microscopy Hackathon 3
 
 ## In brief
 
-We tested four ways to recover material parameters from noisy, distorted tunnelling spectra. Our selected simulation-trained classifier achieved **97.50% weighted near hits** and **234/240 exact recoveries** on an independent synthetic holdout, versus 85.00% weighted near hits for the baseline on that same cohort.
+Our simulation-trained classifier (A4) recovered all three parameters exactly on **59/60 official development maps** and scored **97.50% on weighted near hits**, compared with 83.33% for the baseline. On our **separate internal synthetic holdout**, A4 recovered **234/240** exactly and again scored **97.50%**, compared with 85.00% for the baseline.
 
-However, the real experimental spectra were poorly matched by the theory grid. We find strong synthetic recovery but limited experimental identifiability.
+**Official blind score unknown.** We generated predictions once for the organizers’ 240 unlabelled test maps. Both scores above come from labelled synthetic data.
 
-**Official blind score: unknown.** The 240 official predictions were generated separately in one frozen pass.
+On four experimental maps, even the best-fitting theoretical spectra agreed poorly with the measurements. Two scans of the same device favoured different parameter triples.
 
 ## Four ways to read a cascade
 
@@ -30,27 +30,29 @@ Using 86 iterated perturbation theory (IPT) templates and synthetic measurement 
 | A3 · Physical feature matching | Match physically meaningful observables: peak energies, resets and pinning. | [Code](approaches/a3/) · [Report](notes/a3/report.md) |
 | **A4 · Simulation-trained classifier** | Train on synthetic distortions; compress normalized conductance features with PCA and classify among the 86 parameter triples using a residual network. | [Code](approaches/a4/) · [Report](notes/a4/report.md) |
 
-Each predictor sees one map at a time. Models were fitted on synthetic training maps and selected on a separate 60-map tuning set. The official development set was diagnostic only; it had no selection weight. [Evaluation protocol](docs/protocol.md) · [Synthetic generator](src/synthetic.py)
+Each predictor sees one map at a time. We trained on synthetic maps and used a separate **60-map internal tuning set** to choose a variant of each approach. [Evaluation protocol](docs/protocol.md) · [Synthetic generator](src/synthetic.py)
 
-## Task 2 · Independent synthetic confirmation
+## Task 2 · Official development and internal synthetic validation
 
-All methods were [frozen](evaluation/freezes/phase2.json) before testing on 240 fresh synthetic maps (80 per difficulty). Near hits require θ within 0.02°, ε within one unit and the correct w₀/w₁, subject to the [scorer's tolerances](docs/protocol.md#evidence-and-comparison). Difficulty weights are 1:2:3.
+We [froze the finalists](evaluation/freezes/phase2.json) before evaluating them on both labelled sets. The organizers’ **development set** served as a diagnostic and carried no weight in the final selection. Our **internal holdout** contained 240 fresh distortions of known templates, 80 per difficulty level. We used it to select the final predictor.
 
-| Frozen method | Points / 480 | Weighted near | Near / 240 | Exact / 240 |
+An **exact match** gets all three parameters right. A **near hit** requires θ within 0.02°, ε within one unit and the correct w₀/w₁, subject to the [scorer’s tolerances](docs/protocol.md#evidence-and-comparison). The **score** weights easy, medium and hard near-hit rates by 1, 2 and 3 respectively.
+
+| Method | Official dev exact | Official dev score | Internal holdout exact | Internal holdout score |
 | --- | ---: | ---: | ---: | ---: |
-| Official baseline | 408 | 85.00% | 213 | 175 |
-| A1 extension | 468 | 97.50% | 236 | 220 |
-| A2 window2 | 410 | 85.42% | 214 | 173 |
-| A3 core | 431 | 89.79% | 220 | 184 |
-| **A4 direct** | **468** | **97.50%** | **236** | **234** |
+| Official baseline | 43/60 | 83.33% | 175/240 | 85.00% |
+| A1 · Calibration-aware matching | 52/60 | 97.50% | 220/240 | 97.50% |
+| A2 · Weighted template voting | 43/60 | 85.83% | 173/240 | 85.42% |
+| A3 · Physical features | 46/60 | 86.67% | 184/240 | 89.79% |
+| **A4 · Simulation-trained classifier** | **59/60** | **97.50%** | **234/240** | **97.50%** |
 
-![Synthetic recovery across five pipelines. A1 and A4 tie on weighted near hits; A4 has the highest exact recovery.](figures/curated/phase2/01-recovery.png)
+**Why A4?** A1 and A4 tied on weighted near hits on both sets. On the internal holdout, the adjusted 99% paired bootstrap interval for their score difference ran from −4.38 to +4.38 percentage points. That leaves room for either method to outperform the other. A4’s 14 additional exact matches on the holdout broke the tie. All four of its near misses were hard cases with the wrong tunnelling ratio.
 
-**Why A4?** A1 and A4 tied on weighted near hits, both +12.50 percentage points over baseline. The adjusted 99% paired interval for A4 minus A1 was −4.38 to +4.38 percentage points. A4's higher exact recovery broke the tie. Its four misses were hard cases with the wrong tunnelling ratio.
+![Internal synthetic holdout only. A1 and A4 tie on weighted near hits, while A4 has 14 more exact matches.](figures/curated/phase2/01-recovery.png)
 
-This tests new distortions of known templates, not unseen materials or real samples. A4 provides no calibrated parameter uncertainties.
+These results measure recovery under new distortions of known templates. They do not establish accuracy on unseen materials or real samples. A4 provides no calibrated parameter uncertainties.
 
-[Statistical report](notes/phase2/report.md) · [Aggregate results](results/curated/phase2/README.md) · [Selection audit](notes/phase2/audit.md) · [Official prediction record](notes/phase3/handoff.md)
+[Side-by-side results](results/curated/phase2/comparison.json) · [Statistical report](notes/phase2/report.md) · [Aggregate results](results/curated/phase2/README.md) · [Selection audit](notes/phase2/audit.md) · [Official prediction record](notes/phase3/handoff.md)
 
 ## Tasks 1 and 3 · Where simulation falls short
 
