@@ -135,13 +135,13 @@ def agreement(folder, panels, controls):
         right.annotate(text, xy=data[tuple(row["point"])], xytext=position,
                        color=INK, fontsize=12.5, va="center",
                        arrowprops=dict(arrowstyle="-", color=MUTED, lw=1.15, shrinkB=7))
-    right.text(.015, .0276, "14 of 86 points shown", color=MUTED, fontsize=12.5)
     right.set(xlim=(-.001, .0305), ylim=(-.0015, .031), xticks=np.arange(4) * .01,
               yticks=np.arange(4) * .01, xlabel="Loss in ρ on the low-resolution scan",
               ylabel="Loss in ρ on the high-resolution scan")
     right.grid(color=GRID, lw=1)
+    fig.text(.6, .727, "14 of 86 points shown", color=MUTED, fontsize=12.5)
     right.legend(handles=[Patch(color=PALE, label="Within 0.01 on both")],
-                 loc="upper right", bbox_to_anchor=(.985, .84), fontsize=12.5)
+                 loc="lower right", bbox_to_anchor=(1., 1.04), fontsize=12.5)
     fig.text(.05, .091, "Gate variation removes the mean spectrum at each energy. The detail at right shows losses up to 0.03 on both scans.",
              fontsize=13, color=MUTED)
     finish(fig, folder, "agreement")

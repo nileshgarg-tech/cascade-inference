@@ -180,3 +180,15 @@ At 22:17 UTC the user requested a pause and a checkpoint push. This
 authorizes one push to the existing private origin. No visibility
 change, publication or submission. Research paused with no active jobs.
 See [handoff](handoff.md) for unfinished work.
+
+## Resumed for final reporting
+
+The user authorized resuming from `38939b7` for up to 40 minutes of
+work, with local commits only. Finish the report, presentation summary,
+submission paragraph and public-reproducibility checklist. Move the
+annotation and legend above the right panel of the agreement figure
+to keep every point visible. Regenerate the five curated exports from
+the sealed records, inspect them, and then verify their byte digests
+from a clean checkout. The only research command is the existing
+120 s review. Use synthetic tests and read-only checks for the
+preserved A4 artifact and submission. No new fits or predictions.
