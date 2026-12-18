@@ -192,3 +192,12 @@ the sealed records, inspect them, and then verify their byte digests
 from a clean checkout. The only research command is the existing
 120 s review. Use synthetic tests and read-only checks for the
 preserved A4 artifact and submission. No new fits or predictions.
+
+The corrected review `p4-f4373d2bbecd4974b95ac592e0e71ea8` started
+2026-12-18 01:12:32 UTC at `6ae2d0eb02e6a83c0874e50727e5d3fa4f640efc`.
+All 21 Phase 4 tests passed before rendering. The job completed in 2.48 s
+with maximum RSS 189,676 KiB. The new agreement PNG was visually checked
+and copied after digest verification. SHA-256
+`9a1ac534cf16e6255ae22888962cd4d50d5c782cfd05d0de368f02fd5a5ea9c3`.
+The other two PNGs and both numerical exports matched the checkpoint
+byte for byte. The corrected render uses the same data and axis limits.
