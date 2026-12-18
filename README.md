@@ -1,86 +1,94 @@
-# Cascade Hunters · Inferring material parameters from tunnelling spectra
+# Cascade Hunters
 
-Near the magic angle, scanning tunnelling spectroscopy of twisted bilayer graphene reveals cascades in the electronic spectrum as the carrier density changes. Twist angle affects the bands, dielectric screening changes the interaction scale, and the ratio of interlayer tunnelling amplitudes changes the shape of the bands. Bias and gate calibration, broadening and noise can obscure these signatures. We estimate the twist angle θ in degrees, the dielectric constant ε and the tunnelling ratio w₀/w₁ from one bias-by-gate map.
+**Can a single tunnelling map identify the material parameters of twisted bilayer graphene?**
 
-This project addresses Challenge 2.3 of the December 2026 Machine Learning for Microscopy Hackathon. We use the organizer’s self-consistent iterated perturbation theory (IPT) library and scoring rules. [Challenge](https://omniscale-ai.github.io/cascade-hunters/) · [Pinned starter](https://github.com/omniscale-ai/cascade-hunters/tree/8939a6f1ddae4e637b2b1c8d1a9452294f72674d) · [Pinned dataset](https://huggingface.co/datasets/omniscale-ai/cascade-hunters/tree/1f0c22f34ede1c57dea3ca6ab28fa1e456cfeefc)
+Near the magic angle, the strongest features in a tunnelling spectrum move, linger near the Fermi level, then jump as electrons fill the bands. These *cascades* carry information about band structure and interactions. A shift in the gate calibration can also move an apparent jump. We tested how much of the material information survives calibration errors, broadening and noise.
 
-## Four approaches
+Given a bias-by-gate differential conductance map, we estimate twist angle θ (degrees), effective dielectric constant ε and interlayer tunnelling ratio w₀/w₁. This repository covers Tasks 1–3 of [Cascade Hunters, ML for Microscopy Hackathon 3](https://github.com/omniscale-ai/cascade-hunters/tree/8939a6f1ddae4e637b2b1c8d1a9452294f72674d).
 
-| Finalist | Hypothesis and finding |
+| Question | Finding |
 | --- | --- |
-| A1 · Calibration-aware template matching | Profiling a monotone quadratic gate-to-filling law per template should recover features shifted by calibration. Training controls support correcting the gate scale. They leave the incremental benefit of curvature unresolved. [A1 report](notes/a1/REPORT.md) |
-| A2 · Weighted multi-template inference | Similarity weights can quantify ambiguity and improve the choice of grid point. The selected two-template rule gained 0.42 percentage points in weighted near hits and lost two exact hits versus baseline. Full-grid spreads ranked error risk descriptively and covered θ and ε jointly on 225/240 holdout maps within ±2 reported sigmas. [A2 report](notes/a2/report.md) |
-| A3 · Physics-based feature matching | Energy differences across resets and within a filling cycle should carry material information despite gate shifts. Relative energies were more discriminating than gate geometry in training diagnostics. The method gained on hard miscalibrated maps and lost hits under broadening. [A3 report](notes/a3/report.md) |
-| A4 · Simulation-trained classification | A classifier trained on distorted spectra can learn to recognize the underlying IPT class. It uses pooled, normalized interior conductance, a 112-dimensional PCA projection and an 86-class residual classifier. All four holdout near misses involved the tunnelling ratio. [A4 report](notes/a4/report.md) |
+| **Task 2** · Can we recover a known simulated material? | A4 and A1 each scored **97.50% weighted near hits on an independent synthetic holdout**. A4 recovered 234 of 240 triples exactly. **The official blind score is unknown.** |
+| **Task 1** · What does the theory explain? | The model captures some branch energies and short intervals of pinning. The observed peak sequence and electron–hole asymmetry are harder to reproduce. |
+| **Task 3** · Can we identify a real sample? | All four scanning tunnelling microscopy (STM) fits fell below the synthetic control range in spectral correlation. Two scans of the same device favored different triples. The grid matches leave the physical parameters poorly identified. |
 
-## Evidence and selection
+[Reproduce the results](#reproduce-the-selected-pipeline) · [Synthetic study](notes/phase2/report.md) · [Experimental study](notes/phase4/report.md) · [Research archive](notes/README.md)
 
-The four independent studies fitted transforms and models on labeled synthetic training draws and selected configurations on a fixed 60-map synthetic tuning set. The lead audited and replayed the locked configurations, then evaluated each finalist once on the 60 official development maps with zero selection weight. A single independent 240-map synthetic cohort was drawn after the formal freeze. Each method received the same maps in randomized order. An isolated worker received only physical arrays and frozen training products. The lead kept identifiers, labels and keys outside the worker. [Protocol](docs/protocol.md) · [Independent audit](notes/phase2/audit.md) · [Formal freeze](evaluation/freezes/phase2.json)
+## Four ways to read a cascade
 
-| Frozen pipeline | Weighted near | Near / 240 | Exact / 240 | Paired gain vs baseline |
+We used the organizer's library of 86 spectra calculated with iterated perturbation theory (IPT). The [simulator](src/synthetic.py) turns these clean spectra into synthetic measurements. Each method receives one map in isolation. Training draws determine fitted transforms and models. A common 60-map tuning set determined the four finalists. The official 60-map development set served as a diagnostic with zero selection weight.
+
+| Approach | What the method uses | What we learned |
+| --- | --- | --- |
+| [A1 · Calibration-aware matching](notes/a1/REPORT.md) | Fits a monotone quadratic gate-to-filling law for each template. | Correcting gate scale helped. The additional contribution of curvature remains unresolved. |
+| [A2 · Weighted templates](notes/a2/report.md) | Uses similarity weights to choose a grid point covering likely neighbors. | On synthetic confirmation, the two-template rule gained two weighted points over baseline and lost two exact hits. |
+| [A3 · Physical features](notes/a3/report.md) | Matches peak energies, resets and pinned intervals. | Relative energies were informative in training. A3 gained near hits under miscalibration and lost them under broadening. |
+| [A4 · Simulation-trained classifier](notes/a4/report.md) | Pools normalized conductance, projects 1,476 features onto 112 principal components and classifies 86 triples with a residual network. | All four synthetic holdout misses were hard cases with the wrong tunnelling ratio. The fit reached its iteration cap. It provides no calibrated uncertainty. |
+
+## Task 2 · Independent synthetic confirmation
+
+After the [freeze](evaluation/freezes/phase2.json), all five pipelines saw the same 240 fresh simulations, 80 at each difficulty. A near hit requires θ within 0.02°, ε within one unit and the right tunnelling ratio, subject to the [scorer's numerical tolerances](docs/protocol.md#evidence-and-comparison). Easy, medium and hard hits earn one, two and three points. Exact recovery requires agreement on all three coordinates.
+
+| Frozen method | Points / 480 | Weighted near | Near / 240 | Exact / 240 |
 | --- | ---: | ---: | ---: | ---: |
-| Official baseline | 85.00% | 213 | 175 | — |
-| A1 extension | 97.50% | 236 | 220 | +12.50 pp |
-| A2 window2 | 85.42% | 214 | 173 | +0.42 pp |
-| A3 core | 89.79% | 220 | 184 | +4.79 pp |
-| **A4 direct** | **97.50%** | **236** | **234** | **+12.50 pp** |
+| Official baseline | 408 | 85.00% | 213 | 175 |
+| A1 extension | 468 | 97.50% | 236 | 220 |
+| A2 window2 | 410 | 85.42% | 214 | 173 |
+| A3 core | 431 | 89.79% | 220 | 184 |
+| **A4 direct** | **468** | **97.50%** | **236** | **234** |
 
-**Independent synthetic holdout.** Near recovery requires θ within 0.02°, ε within one unit and the correct tunnelling ratio, subject to the pinned scorer’s numerical tolerances. Difficulty weights 1, 2 and 3 give a denominator of 480 points. A1 and A4 both met their preregistered gain and adjusted evidence requirements against baseline. The paired A4–A1 weighted difference was 0.00 pp with a 99% Bonferroni bootstrap interval of [−4.38, +4.38] pp. The interval leaves practically meaningful effects in both directions plausible. A4 was selected by the first tie-breaker, exact recovery of all three coordinates. A1 and A4 missed different hard cases. [Full comparison and statistical analysis](notes/phase2/report.md) · [Aggregate tables](results/curated/phase2/README.md)
+![Synthetic recovery across five pipelines. A1 and A4 tie on weighted near hits, while A4 has the highest exact recovery.](figures/curated/phase2/01-recovery.png)
 
-![Weighted near and exact recovery on the independent synthetic holdout](figures/curated/phase2/01-recovery.png)
+Both leaders gained 12.50 percentage points over baseline and passed the prespecified evidence checks. They missed different maps. Their paired weighted difference was zero, with a Bonferroni-adjusted 99% bootstrap interval from −4.38 to +4.38 percentage points. **Exact recovery broke the tie in favor of A4.** The interval still allows meaningful differences in either direction.
 
-![Paired weighted score differences with pointwise and adjusted intervals](figures/curated/phase2/02-paired.png)
+The holdout sampled fresh distortions of known templates, with 81 distinct triples represented. Its uncertainty estimates condition on the generator, library and fitted models. Performance on unseen materials, other solvers and real devices remains open. The separate official run produced a private 240-row prediction file. No blind answers were available.
 
-The cohort contains fresh distortions of the same 86 IPT entries available to the pipelines, with 81 distinct triples observed. Paired uncertainty estimates condition on this library, simulator and fixed fits. The scores give no direct evidence for unseen material parameters, independent solvers or real measurements. A4’s fitted classifier reached its planned optimizer iteration cap. Its calibration temperature does not alter its class decision, and it exports no uncertainty estimates. The official blind CSV is a separate, locally retained prediction product. Its ground truth and score are unavailable.
+[Aggregate counts and paired comparisons](results/curated/phase2/README.md) · [Selection audit](notes/phase2/audit.md) · [Difficulty and failure analysis](figures/curated/phase2/README.md) · [Official prediction record](notes/phase3/handoff.md)
+
+## Tasks 1 and 3 · Where simulation falls short
+
+For real STM maps, the predeclared primary method profiled gate calibration independently for each IPT template. It maximized Pearson correlation on normalized, smoothed maps over ±36 meV. We [sealed the fits](notes/phase4/freeze.json) before comparing them with reported angles and device assignments. The proposed Wong–Oh comparison, nominal instrument priors and unlinked scan ranges were known beforehand.
+
+| STM panel | Grid θ | Grid ε | Grid w₀/w₁ | Reported θ | Best correlation |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Wong Fig. 1c, low resolution | 1.04° | 10 | 0.7 | 1.06° | 0.144 |
+| Wong Fig. 1c, high resolution | 1.02° | 8 | 0.7 | 1.06° | 0.219 |
+| Oh Fig. 1c, AA site | 1.06° | 10 | 0.8 | 1.13° | 0.065 |
+| Choi Fig. 4a, AB site | 1.04° | 10 | 0.7 | 1.06° | 0.155 |
+
+![Measured and modeled peak energies against fitted filling for four STM scans. Several predicted returns to the Fermi level are missing in the measurements.](figures/curated/phase4/ridges.png)
+
+The best real-map correlations range from **0.065 to 0.219**, compared with **0.793 to 0.999** on 60 synthetic training controls. No measured jump passed the confirmed-return rule. For both Wong scans, the 5–20 meV band contributed most to the lead over the runner-up.
+
+- **Device consistency.** The two Wong scans are the repeat. Three grid points lie within 0.01 correlation of both optima. The supplied Oh panel shows a different device, with a reported angle beyond the 1.10° grid limit. Choi's fit assumes a tenfold gate rescaling at an AB site. [Device evidence](notes/phase4/report.md#which-device-was-repeated)
+- **Solver dependence.** In the symmetric 11.6 K continuous-time quantum Monte Carlo (CT-QMC) reference, the dominant peak lies within 4 meV of zero at 70% of sampled fillings on each side. The nearest total IPT spectrum gives 50%. Widening the energy window from ±36 to ±60 meV shifts the best total-spectrum ε from 6 to 10. Model and material differences prevent isolating a solver-only correction. [Comparison](notes/phase4/report.md#ipt-versus-ct-qmc)
+- **Interpretation.** These are descriptive grid maxima. Correlation gaps have no calibrated coverage. We cannot identify a unique dielectric constant or tunnelling ratio from these scans. [Numerical supplement](results/curated/phase4/tables.md)
+
+![The four real correlations fall below the synthetic controls. The two Wong scans have several competitive grid points in common.](figures/curated/phase4/agreement.png)
 
 ## Reproduce the selected pipeline
 
-Use a clean lead or independently cloned main checkout on Linux x86-64 with Landlock ABI 4 or later. The verified environment used CPython 3.12.3 and uv 0.9.3. Provision the locked packages and the pinned dataset from the project root.
+From the root of a Git clone, use Bash, GNU Make, Git, uv and Python 3.12. The tested stack used uv 0.9.3 and CPython 3.12.3 on Linux x86-64. Isolated prediction tests require Landlock ABI 4 or later. The first step needs upstream package access or a populated cache.
 
 ```bash
-source env.sh
-uv sync --locked --python 3.12.3
-uv run --locked hf download omniscale-ai/cascade-hunters --repo-type dataset \
-  --revision "$CASCADE_REVISION" --local-dir "$CASCADE_HUNTERS_DATA" --max-workers 8
+make install
+make check
+make figures
 ```
 
-After provisioning, use the local pinned interpreter and a single numerical-library thread. The rebuild uses cascade-v1 training parents 0–4127, seed 31 and a separate calibration partition at indices 24000–24239. It works in ignored scratch and checks the product against the frozen SHA-256. On a fresh clone use `--install` to place the verified binary at `artifacts/a4/direct_s31.npz`. Omit that flag to verify regeneration while preserving an existing model.
+These steps check the locked dependencies, verify the aggregate evidence and regenerate all eight Phase 2 and Phase 4 figures in ignored scratch. They require no dataset, model binary or private key.
+
+For the software tests, first review the [dataset terms](NOTICE.md). The following downloads only the pinned theory subtree if absent, verifies its digest and runs the fixture suites. The full frozen-worker test skips when the verified A4 binary is absent.
 
 ```bash
-source env.sh
-umask 077
-mkdir -p scratch
-export TMPDIR="$PWD/scratch" UV_OFFLINE=1 HF_HUB_OFFLINE=1
-uv lock --offline --check
-uv sync --offline --locked --check
-uv pip check --offline
-.venv/bin/python -m scripts.rebuild_a4 --install
-.venv/bin/python -m unittest discover -s tests -v
-.venv/bin/python -m unittest -v approaches.a4.test_a4 notes.phase2.test_stats
+make theory
+make test
 ```
 
-The frozen model SHA-256 is `b1ba3d7943a9ee598b4965f4cbbfa0f4b3d04f107b6e195f942074ceabee8f9f`. Bitwise regeneration depends on the numerical stack and can be sensitive to hardware. The verifier stops on any mismatch.
-
-The format tests run on synthetic fixtures. For a separately authorized blind reproduction with no prior attempt in that checkout, use the same environment and execute the following once. The script verifies the snapshot as bytes, checks the freeze, invokes the same isolated predictor and validates all 240 rows with the official `id,theta,eps,w0w1` header. The CSV and private provenance stay under ignored `submission/`. Preserve the attempt record, including failures. [Local execution and verification record](notes/phase3/handoff.md)
-
-```bash
-.venv/bin/python -m scripts.blind --authorized-once
-```
-
-## Repository guide
-
-| Path | Contents |
-| --- | --- |
-| `approaches/`, `configs/`, `notes/a1/`–`notes/a4/` | Four independent methods, configurations, assignments and full research records |
-| `src/`, `evaluation/`, `tests/` | Synthetic generator, isolated evaluation, official scoring and software tests |
-| `notes/phase2/`, `evaluation/freezes/` | Scientific decisions, provenance, paired analysis and original freeze |
-| `scripts/`, `notes/phase3/` | Artifact reproduction, blind CSV packaging and handoff |
-| `results/curated/`, `figures/curated/` | Reviewed aggregate data and reproducible figures |
-
-The [figure guide](figures/curated/phase2/README.md) includes commands to regenerate the graphics from aggregate data alone. The independent synthetic cohort is spent. The repository records the official blind format and inference procedure. Challenge submission and any public release require separate authorization. [Governance](AGENTS.md) · [Official submission instructions](https://github.com/omniscale-ai/cascade-hunters/blob/8939a6f1ddae4e637b2b1c8d1a9452294f72674d/submissions/README.md)
+For an authorized model reconstruction on a clean, full-history `main` clone containing the original freeze, use the [rebuild instructions](docs/reproduction.md#rebuild-a4). The [reproduction guide](docs/reproduction.md) also covers input acquisition, experimental replication, platform limits and the separately gated official CSV procedure. The spent synthetic cohort and the original private records remain under lead custody.
 
 ## Attribution and reuse
 
-Andrey Ustyuzhanin (Constructor) organized the challenge with Tim Wehling, Alexander Lichtenstein and Lorenzo Crippa (University of Hamburg). Crippa provided the CT-QMC reference spectra. See G. Rai, L. Crippa et al., *Phys. Rev. X* **14**, 031045 (2024), and D. Călugăru et al., arXiv:2303.03429 for solver and parameter provenance. [Theory and figure credits](figures/curated/phase2/README.md)
+The [research archive](notes/README.md) connects methods, configs, plans, logs, negative results, figures and frozen records. The [protocol](docs/protocol.md) and [working agreement](AGENTS.md) document the evaluation boundaries.
 
-The official starter uses the MIT license. The dataset card identifies generated IPT and pseudo-experiment data as CC BY 4.0. Experimental source files have separate terms and may require permission for redistribution. Consult the pinned dataset card and the relevant source README before reusing any dataset files. This repository ships aggregate statistics and original figures. [Dataset card and terms](https://huggingface.co/datasets/omniscale-ai/cascade-hunters/blob/1f0c22f34ede1c57dea3ca6ab28fa1e456cfeefc/README.md)
+We thank the Cascade Hunters organizers and the authors of the IPT library, Lorenzo Crippa for the CT-QMC references, and Wong, Oh, Choi and collaborators for the underlying STM data. See [notices, citations and reuse terms](NOTICE.md) for the pinned software license, source datasets and transformations.
