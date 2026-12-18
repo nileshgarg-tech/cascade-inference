@@ -40,9 +40,9 @@ datasets/
 *.pt
 *.pth
 figures/*
-!figures/.gitkeep
+!figures/curated/
 results/*
-!results/.gitkeep
+!results/curated/
 *.log
 *.tmp
 
@@ -79,8 +79,8 @@ scratch/
 .worktrees/
 submission/*
 !submission/.gitkeep
-!results/curated/
-!figures/curated/
+association.json
+*.npy.gz
 *.csv
 *.tsv
 *.arrow

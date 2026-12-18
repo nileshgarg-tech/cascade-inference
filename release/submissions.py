@@ -26,6 +26,22 @@ def check_files(digests):
             raise ValueError(f"Digest mismatch for {name}")
 
 
+def verify_history(manifest):
+    """Require original ancestry and unchanged scientific sources, outputs and guards."""
+    for key in ("freeze", "execution", "experimental_seal", "research_base"):
+        subprocess.run(["git", "merge-base", "--is-ancestor", manifest[key], "HEAD"], check=True)
+    subprocess.run([
+        "git", "diff", "--exit-code", "--quiet", manifest["research_base"], "--",
+        "approaches", "configs", "src", "evaluation", "scripts", "tests",
+        "env.sh", ".python-version", "uv.lock", "pyproject.toml", "notes/*/*",
+        "figures/curated/*/*", "results/curated/*/*",
+        ":(exclude)approaches/.gitkeep", ":(exclude)configs/.gitkeep",
+        ":(exclude)figures/curated/phase4/README.md",
+        ":(exclude)results/curated/phase4/README.md",
+        ":(exclude)results/curated/phase4/plot_data.json",
+    ], check=True)
+
+
 def validate_task2(path):
     with path.open(encoding="utf-8", newline="") as stream:
         reader = csv.reader(stream, strict=True)
@@ -95,6 +111,7 @@ def main():
     args = parser.parse_args()
     os.umask(0o077)
     manifest = load(Path("release/manifest.json"))
+    verify_history(manifest)
     check_files(manifest["tracked_sha256"])
     for path in (TASK2, TASK3, RECEIPT):
         subprocess.run(["git", "check-ignore", "-q", str(path)], check=True)
