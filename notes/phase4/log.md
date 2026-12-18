@@ -201,3 +201,26 @@ and copied after digest verification. SHA-256
 `9a1ac534cf16e6255ae22888962cd4d50d5c782cfd05d0de368f02fd5a5ea9c3`.
 The other two PNGs and both numerical exports matched the checkpoint
 byte for byte. The corrected render uses the same data and axis limits.
+
+## Final verification
+
+On clean main at `1ec176f7b691795e1e05b753cf65dc336fee351b`, the offline
+locked environment check passed. All 21 Phase 4 tests and all three
+submission tests passed, including the frozen worker's order check on
+synthetic fixtures. Verified 84 relative Markdown links and anchors.
+
+The command `timeout 120 .venv/bin/python -m approaches.phase4.review --check`
+started 2026-12-18 01:18:24 UTC in run
+`p4-e89d85a9a1114c3f887d5afdfc5ce994`. It completed in 2.72 s with
+189,712 KiB maximum RSS. The sealed join and all predecessor products
+passed verification. All three figures, the numerical supplement and
+the aggregate provenance matched the committed exports byte for byte.
+
+Read-only SHA-256 checks matched the archived digests for
+`artifacts/a4/direct_s31.npz`, `submission/cascade_hunters.csv`,
+`configs/a4/direct.json` and `uv.lock`. The tracked evaluation, simulator,
+methods A1–A4, submission and environment had no diff from the Phase 4
+base. The Phase 4 seal, plans, configs and aggregate results matched the
+pause checkpoint. Only the Phase 4 report, renderer, agreement figure,
+presentation copy, submission paragraph and release documentation were
+updated. All commits after the checkpoint are local.
